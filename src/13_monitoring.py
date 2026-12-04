@@ -137,18 +137,18 @@ def main():
         {"signal": "Feature drift (PSI vs training benign traffic)",
          "threshold_or_trigger": f"Any feature PSI > {PSI_INVESTIGATE} for 2 consecutive days, "
                                  f"or > {PSI_WATCH} for 7 days",
-         "owner_and_response": "ML owner (Ojas) re-checks the feature against the capture "
-                               "pipeline, then decides retrain or roll back",
+         "owner_and_response": "ML owner checks the feature against the capture pipeline, "
+                               "then decides retrain or roll back",
          "feedback_use": "Drifting features are the first candidates for the next refit"},
         {"signal": "Alert volume",
          "threshold_or_trigger": volume_rule,
-         "owner_and_response": "SOC duty analyst triages; a spike is either a real scan "
-                               "campaign or a broken sensor, and both need an answer the same day",
+         "owner_and_response": "SOC analyst triages: a spike is either a real campaign or a "
+                               "broken sensor, and both need answering that day",
          "feedback_use": "Volume baseline is recomputed monthly"},
         {"signal": "Score distribution of alerts",
          "threshold_or_trigger": "Median alert score drops below 0.90, or the share of alerts "
                                  "scoring 0.50-0.70 doubles",
-         "owner_and_response": "ML owner reviews calibration; borderline alerts mean the "
+         "owner_and_response": "ML owner reviews calibration: borderline alerts mean the "
                                "boundary has moved",
          "feedback_use": "Triggers threshold re-selection on fresh labeled data"},
         {"signal": "Analyst-confirmed precision",
@@ -188,23 +188,21 @@ def main():
                    "are grouped by source rather than raised one by one",
          "automation": "Automatic"},
         {"step": 4, "stage": "Correlate",
-         "action": "Alerts are grouped per source host over 5 min, 1 h and 24 h windows; a "
-                   "source whose distinct-port count and ports-per-host ratio exceed the "
-                   "thresholds calibrated on benign traffic is escalated even if every "
-                   "individual flow scored low",
+         "action": "Alerts grouped per source over 5 min, 1 h and 24 h. A source exceeding "
+                   "the calibrated distinct-port and ports-per-host thresholds is escalated "
+                   "even if every flow scored low",
          "automation": "Automatic (src/slow_scan.py)"},
         {"step": 5, "stage": "Human review",
          "action": "An analyst confirms or rejects. No automatic blocking at any tier: a false "
                    "alarm must not be able to cut off a real user",
          "automation": "Human decision, required"},
         {"step": 6, "stage": "Respond",
-         "action": "Confirmed external scan: rate-limit the source at the perimeter and open "
-                   "an incident. Confirmed internal scan: contact the owner and, if it is "
-                   "authorised testing (Scarfone et al., 2008), add a time-boxed allowlist entry",
+         "action": "External scan: rate-limit at the perimeter, open an incident. Internal "
+                   "scan: contact the owner and, if authorised, add a time-boxed allowlist entry",
          "automation": "Human-initiated"},
         {"step": 7, "stage": "Feed back",
-         "action": "Every analyst verdict is stored with the flow and the score, forming the "
-                   "labeled pool the next model is trained and tested on",
+         "action": "Every verdict is stored with the flow and score, forming the labeled "
+                   "pool for the next model",
          "automation": "Automatic capture, human label"},
     ])
     save_table(workflow, "response_workflow")

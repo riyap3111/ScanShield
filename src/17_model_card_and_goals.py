@@ -56,55 +56,40 @@ def main():
 
     card = [
         ("Intended use",
-         "Detect TCP port-scan reconnaissance in CICFlowMeter bidirectional flow records and "
-         "rank the resulting alerts for a human SOC analyst. Decision support only. The "
-         "recommended configuration is the two-member ensemble: an adversarially hardened "
-         "classifier over all features, run alongside an invariant classifier trained only on "
-         "features derived from the responder's packets, alerting if either fires."),
+         "Detect TCP port-scan reconnaissance in CICFlowMeter flow records and rank the alerts "
+         "for a human analyst. Decision support only. Ship as the two-member ensemble: the "
+         "hardened model plus the invariant model, alerting if either fires."),
         ("Out-of-scope use",
-         "Automated blocking, rate-limiting or any enforcement without human review; detection "
-         "of intrusion classes other than port scanning (the model is highly specific and will "
-         "not fire on DoS, brute force, botnet or web attacks); deployment on traffic whose "
-         "flows are not produced by CICFlowMeter with the same 78-column schema; attribution "
-         "of intent or identity to any individual."),
+         "Automated blocking of any kind; detecting other attack classes (it is highly "
+         "specific to scanning); attributing intent or identity; flows from an incompatible "
+         "exporter."),
         ("Training data",
-         "CICIDS2017, Friday 7 July 2017 afternoon capture (PortScan). 286,467 raw flows, "
-         "213,602 after cleaning, 149,521 in the training split. Generated on a laboratory "
-         "network; contains no real user traffic."),
+         "CICIDS2017, Friday 7 July 2017 afternoon. 286,467 raw flows, 213,602 cleaned, "
+         "149,521 used for training. Lab-generated; no real user traffic."),
         ("Evaluation data",
-         f"Locked test split of the same capture ({int(test.TN + test.FP + test.FN + test.TP):,} "
-         f"flows, scored once) plus every other CICIDS2017 capture day "
-         f"({gen.get('external_benign_flows', 0):,} benign flows across "
-         f"{len(day) if day is not None else 0} days and 13 attack types never trained on)."),
+         f"Locked test split ({int(test.TN + test.FP + test.FN + test.TP):,} flows, scored "
+         f"once) plus every other capture day ({gen.get('external_benign_flows', 0):,} benign "
+         f"flows, 13 attack types never trained on)."),
         ("Metrics",
-         f"Single model on the locked test split: recall {test.recall:.5f}, precision "
-         f"{test.precision:.5f}, F1 {test.f1:.5f}, PR-AUC {test.pr_auc:.6f}, false-positive "
-         f"rate {test.fpr:.4%}. Unseen days: {gen.get('external_benign_fpr', float('nan')):.4%}. "
-         f"Recommended ensemble: worst-case recall {ens_worst:.4f} across the eight evasion "
-         f"attacks (mean {ens_mean:.4f}) at a {ens_ext:.4%} false-positive rate on unseen "
-         f"days."),
+         f"Single model, test split: recall {test.recall:.4f}, precision {test.precision:.4f}, "
+         f"F1 {test.f1:.4f}, false-alarm rate {test.fpr:.4%}. Unseen days: "
+         f"{gen.get('external_benign_fpr', float('nan')):.4%}. Ensemble: worst-case recall "
+         f"{ens_worst:.4f} across eight evasion attacks at a {ens_ext:.2%} false-alarm rate."),
         ("Limitations",
-         "Evasion of a single classifier is severe and is the reason the ensemble is "
-         "recommended: shaping probe payload, handshake or pacing "
-         f"reduces mean recall to {adv.get('baseline', [{}])[0].get('recall_under_attack', float('nan')):.4f} "
-         "on clean flows but far lower under attack, and a scan paced beyond roughly one probe "
-         "per 91 seconds escapes even per-source aggregation inside a 24-hour window. The data "
-         "is from one laboratory network in 2017 and one scanning tool. Recall is uneven across "
-         + (f"services, falling to {worst.recall:.4f} on {worst.service_group}. " if worst is not None else "services. ")
-         + "The source-IP and timestamp columns needed for the allowlist and for per-source "
-           "aggregation are absent from this release, so those controls are evaluated in "
-           "simulation only."),
+         "A single classifier is defeated by traffic shaping the attacker controls; the "
+         "ensemble fixes that at roughly 37x the false alarms. A scan paced beyond one probe "
+         "per 91 seconds escapes everything inside a 24-hour window. 2017 lab data, one "
+         "scanning tool. Recall is weaker on file-sharing ports. The allowlist and per-source "
+         "stage could not be tested on real data."),
         ("Ethical / privacy considerations",
-         "Operates on flow metadata only: no packet payload is read or stored and no user "
-         "identity is required. In deployment, source addresses should be stored as keyed "
-         "hashes outside a short investigation buffer. A false alarm questions a real person's "
-         "connection, so no automated enforcement is appropriate; an approved-scanner allowlist "
-         "suppresses but never deletes alerts, keeping suppression auditable."),
+         "Flow metadata only: no payload is read, no user identity needed. Store source "
+         "addresses as keyed hashes outside a short investigation buffer. No automated "
+         "enforcement, because a false alarm questions a real person's connection. The "
+         "allowlist suppresses but never deletes, so suppression stays auditable."),
         ("Monitoring needs",
-         "Population stability index against the training distribution per feature; daily alert "
-         "volume against the observed baseline; analyst-confirmed precision on sampled alerts; "
-         "allowlist suppression share and entry expiry. Review on any sustained drift, on a "
-         "confirmed miss, and in any case every 90 days."),
+         "Population stability index per feature; daily alert volume against the measured "
+         "baseline; analyst-confirmed precision; allowlist suppression share and expiry. "
+         "Review on sustained drift, on any confirmed miss, and every 90 days regardless."),
     ]
     save_table(pd.DataFrame(card, columns=["field", "summary"]), "model_card")
     save_json({f: s for f, s in card}, "model_card")

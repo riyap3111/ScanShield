@@ -13,8 +13,8 @@ from docx.text.paragraph import Paragraph
 
 # The brief caps the body at five pages excluding references and appendices, so the body runs
 # dense and the supporting detail lives in the appendices.
-BODY_SIZE = Pt(8.5)
-TABLE_SIZE = Pt(8)
+BODY_SIZE = Pt(8)
+TABLE_SIZE = Pt(7.5)
 INK = RGBColor(0x11, 0x18, 0x27)
 MUTED = RGBColor(0x66, 0x70, 0x85)
 

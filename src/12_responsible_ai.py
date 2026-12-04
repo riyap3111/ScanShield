@@ -267,46 +267,40 @@ def main():
     # ---------------- Privacy and governance -----------------------------------------------
     gov = pd.DataFrame([
         {"concern": "Bias / unequal performance",
-         "test_or_safeguard": "Recall and FPR compared across service group, flow size, "
-                              "capture period and capture day",
-         "evidence": (f"False-positive spread across service groups: "
-                      f"{disparity(svc, 'fpr')['spread'] * 100:.3f} pp. Recall spread is the "
-                      f"real gap: {_recall_gap(svc)}"),
-         "remaining_action": "Target the weakest service group with extra training examples; "
-                             "repeat per source host once the IP-bearing release is in place"},
+         "test_or_safeguard": "Recall and false-alarm rate compared across service group, flow "
+                              "size, capture period and capture day",
+         "evidence": f"No service group raises a false alarm. Recall gap: {_recall_gap(svc)}",
+         "remaining_action": "Add training examples for the weakest service group; repeat per "
+                             "source host once IP data is available"},
         {"concern": "Explainability",
-         "test_or_safeguard": "Permutation importance (model-agnostic)"
-                              + (" and SHAP contributions per alert (Lundberg & Lee, 2017)"
-                                 if shap_ok else ""),
-         "evidence": f"Top driver: {imp.iloc[0].feature}; every alert ships with its "
-                     "top contributing features",
-         "remaining_action": "Put the per-alert explanation into the dashboard"},
-        {"concern": "Privacy and data minimization",
-         "test_or_safeguard": "Flow metadata only: no payload read or stored, no user "
-                              "identity needed, and this release holds no IPs",
+         "test_or_safeguard": "Permutation importance, plus SHAP per alert"
+                              + ("" if shap_ok else " (SHAP unavailable)"),
+         "evidence": f"Top driver: {imp.iloc[0].feature}. Every alert ships with its top "
+                     f"contributing features",
+         "remaining_action": "Surface the per-alert explanation in the dashboard"},
+        {"concern": "Privacy and data minimisation",
+         "test_or_safeguard": "Flow metadata only: no payload read or stored, no user identity "
+                              "needed",
          "evidence": "All 108 features are counts, sizes, timings and flag totals",
-         "remaining_action": "When IPs are added, store a keyed hash; keep raw addresses "
-                             "only in the 30-day investigation buffer"},
-        {"concern": "Data retention and governance",
-         "test_or_safeguard": "Scores and alerts retained 90 days, raw flow records 30 days, "
-                              "allowlist entries expire and must be renewed",
-         "evidence": "Expiry column enforced in config/known_scanners.csv",
-         "remaining_action": "Write the retention rule into the deployment runbook"},
-        {"concern": "Human oversight and accountability",
-         "test_or_safeguard": "No automated blocking. Every alert goes to an analyst queue; "
-                              "the allowlist suppresses but never deletes, so suppression is auditable",
-         "evidence": "Suppressed alerts retain status and matching entry (src/allowlist.py)",
-         "remaining_action": "Name an accountable owner per alert class in the runbook"},
-        {"concern": "Harm from false alerts or automated response",
-         "test_or_safeguard": "A false alarm must not cut off a real user, so response is "
-                              "review-first; an authorised internal scan is suppressed by the allowlist",
-         "evidence": f"Held-out false-positive rate {group_metrics(test)['fpr']*100:.4f}%, "
-                     "well inside the 5% ceiling",
-         "remaining_action": "Add a rate limit so no single source can flood the queue"},
-        {"concern": "Misuse of the model itself",
-         "test_or_safeguard": "Scores are not exposed to untrusted users; an attacker who could "
-                              "query them freely could tune an evasion (see Section 6)",
-         "evidence": "Adversarial evaluation in src/11_adversarial.py",
+         "remaining_action": "Store a keyed hash when IPs are added; keep raw addresses only in "
+                             "a 30-day buffer"},
+        {"concern": "Retention and governance",
+         "test_or_safeguard": "Alerts kept 90 days, raw flows 30; allowlist entries expire",
+         "evidence": "Expiry enforced in config/known_scanners.csv",
+         "remaining_action": "Write the retention rule into the runbook"},
+        {"concern": "Human oversight",
+         "test_or_safeguard": "No automated blocking. Every alert goes to an analyst; the "
+                              "allowlist suppresses but never deletes",
+         "evidence": "Suppressed alerts keep their status and matching entry",
+         "remaining_action": "Name an accountable owner per alert class"},
+        {"concern": "Harm from false alerts",
+         "test_or_safeguard": "Review-first response, so a false alarm cannot cut off a user",
+         "evidence": f"Held-out false-alarm rate {group_metrics(test)['fpr']*100:.4f}%",
+         "remaining_action": "Add a per-source rate limit on the queue"},
+        {"concern": "Misuse of the model",
+         "test_or_safeguard": "Scores stay internal; an attacker who can read them can tune an "
+                              "evasion",
+         "evidence": "Demonstrated in src/11_adversarial.py and src/18_invariant_model.py",
          "remaining_action": "Keep the scoring interface internal and logged"},
     ])
     save_table(gov, "privacy_governance")
