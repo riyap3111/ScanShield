@@ -1,0 +1,10 @@
+attack,realisation,Deployed (all features),Adversarially hardened,Invariant (target-controlled only),Ensemble (hardened OR invariant)
+A0 No attack (clean scan flows),Reference: the scan flows exactly as captured,0.9989708909144369,0.9997059688326962,0.9996324610408703,0.9999264922081741
+"A1 Timing evasion, 10x slower",nmap -T2: probes spaced out by an order of magnitude,0.980005880623346,0.9994119376653925,0.9996324610408703,0.9999264922081741
+"A1 Timing evasion, 100x slower",nmap -T1: roughly one probe per several seconds,0.06850926198177007,0.9766245221993531,0.9996324610408703,0.9996324610408703
+"A1 Timing evasion, 1000x slower",nmap -T0: a scan paced over hours,0.003969420758600412,0.052558071155542486,0.9996324610408703,0.9996324610408703
+"A2 Payload padding, 24 bytes",nmap --data-length 24: probes stop looking empty,0.0004410467509556013,0.9999264922081741,0.9996324610408703,0.9999264922081741
+"A2 Payload padding, 64 bytes",nmap --data-length 64: probes look like small requests,0.0,0.9945604234048809,0.9996324610408703,0.9996324610408703
+A3 TCP window reshaping,Scanner sets an everyday initial window instead of 1024,0.9963246104087033,0.9993384298735666,0.9996324610408703,0.9997794766245222
+A4 Handshake mimicry (connect scan),nmap -sT: the connection is completed so a reply exists,0.00933548956189356,0.9999264922081741,0.0,0.9999264922081741
+A5 Combined (A1 100x + A2 + A3 + A4),All four levers used together: the strongest attack tested,0.0,0.9995589532490444,0.0,0.9997059688326962

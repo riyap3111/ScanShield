@@ -11,7 +11,7 @@ from pathlib import Path
 
 import docx
 import pandas as pd
-from docx.shared import Pt
+from docx.shared import Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -76,7 +76,8 @@ def build_context():
     for n in ["abl", "seed", "eng", "causes", "eprof", "ports", "gen_day", "gen_att", "gen_sum",
               "schema", "svc", "size", "subsum", "imp", "gov", "psi", "vol", "plan", "flow",
               "logsch", "adv", "advd", "tm", "slow", "slow2", "dec", "cal", "costthr",
-              "card", "goals", "cleaning", "dq", "classdist", "split", "dup", "sep", "eda"]:
+              "card", "goals", "cleaning", "dq", "classdist", "split", "dup", "sep", "eda",
+              "partition", "invres", "cascade", "curve"]:
         src = {"abl": "feature_set_ablation", "seed": "seed_stability", "eng": "engineered_features",
                "causes": "error_causes", "eprof": "error_analysis_v2", "ports": "fn_fp_ports",
                "gen_day": "generalization_by_day", "gen_att": "generalization_by_attack",
@@ -91,12 +92,16 @@ def build_context():
                "costthr": "cost_sensitive_thresholds", "card": "model_card",
                "goals": "goals_audit", "cleaning": "cleaning_log", "dq": "data_quality_audit",
                "classdist": "class_distribution", "split": "split_summary",
-               "dup": "duplicate_summary", "sep": "feature_separability", "eda": "eda_findings"}[n]
+               "dup": "duplicate_summary", "sep": "feature_separability", "eda": "eda_findings",
+               "partition": "feature_control_partition",
+               "invres": "invariant_model_results", "cascade": "cascade_results",
+               "curve": "ensemble_operating_curve"}[n]
         c[n] = t(src)
-    for n in ["gen", "advj", "rai", "mon", "fs", "fin", "slowj", "goalsj"]:
+    for n in ["gen", "advj", "rai", "mon", "fs", "fin", "slowj", "goalsj", "invj"]:
         src = {"gen": "generalization", "advj": "adversarial", "rai": "responsible_ai",
                "mon": "monitoring", "fs": "feature_sets_v2", "fin": "final_model",
-               "slowj": "slow_scan_simulation", "goalsj": "goals_audit"}[n]
+               "slowj": "slow_scan_simulation", "goalsj": "goals_audit",
+               "invj": "invariant_model"}[n]
         c[n] = j(src)
     c["adv"] = c["adv"].set_index("attack")
     c["advd"] = c["advd"].set_index("attack")
@@ -122,27 +127,52 @@ def register(order):
         FIGS[key] = (i, fname)
 
 
+# Figures the body's argument depends on. The brief caps the main report at twelve pages, so
+# the supporting figures below are collected in an appendix instead, which the brief allows.
 register([
     ("distributions", "fig2_feature_distributions.png"),
     ("ports_time", "fig5_ports_and_time.png"),
     ("comparison", "fig10_model_comparison.png"),
-    ("confusion", "fig11_confusion_matrices.png"),
-    ("errors", "fig12_error_profile.png"),
     ("calibration", "fig19_calibration_and_cost.png"),
     ("generalization", "fig13_generalization.png"),
     ("explain", "fig16_explainability.png"),
-    ("adversarial", "fig14_adversarial.png"),
+    ("invariant", "fig20_invariant_model.png"),
     ("slowscan", "fig18_slow_scan.png"),
-    ("subgroups", "fig15_subgroups.png"),
-    ("monitoring", "fig17_monitoring.png"),
 ])
 
+APPENDIX_FIGS = [
+    ("confusion", "fig11_confusion_matrices.png",
+     "Confusion matrices for all four model families at their own frozen thresholds on the "
+     "locked test split. Takeaway: the families differ by a handful of flows, so selection "
+     "rests on error counts rather than on a gap in capability."),
+    ("errors", "fig12_error_profile.png",
+     "What the selected model gets wrong on the locked test split, by outcome. Takeaway: the "
+     "missed scans sit between the two class distributions on every axis, which is why "
+     "per-flow features alone cannot separate them further."),
+    ("adversarial", "fig14_adversarial.png",
+     "Recall under each evasion attack before and after adversarial training alone, the first "
+     "remedy attempted in Section 8. Takeaway: hardening recovers most attacks but leaves "
+     "extreme pacing unaddressed, which is what motivated the invariant model."),
+    ("subgroups", "fig15_subgroups.png",
+     "Performance by service group, flow size and position in the capture. Takeaway: no group "
+     "absorbs a disproportionate share of the false alarms, but recall is visibly weaker on "
+     "file-sharing ports."),
+    ("monitoring", "fig17_monitoring.png",
+     "Production baselines measured on the unseen days: feature drift, alert volume per day, "
+     "and the confidence distribution of raised alerts. Takeaway: the thresholds in Section 10 "
+     "are anchored to observed behaviour, not guessed."),
+]
+AFIG = {k: (f"E{i}", n, cap) for i, (k, n, cap) in enumerate(APPENDIX_FIGS, start=1)}
 
-def fignum(key):
-    return FIGS[key][0]
+
+def aref(key):
+    return f"Appendix E, Figure {AFIG[key][0]}"
 
 
-def place(anchor, key, cap_text, width=6.1):
+def place(anchor, key, cap_text, width=5.0):
+    """Insert a body figure. Keys routed to the appendix are skipped here."""
+    if key not in FIGS:
+        return anchor
     num, name = FIGS[key]
     path = FIG / name
     if not path.exists():
@@ -151,7 +181,7 @@ def place(anchor, key, cap_text, width=6.1):
     return figure_after(el, anchor._parent, path, f"Figure {num}. {cap_text}", width_inches=width)
 
 
-def slot(doc, T, idx, key, cap_text, width=6.1):
+def slot(doc, T, idx, key, cap_text, width=5.0):
     """Fill one of the template's own figure placeholders and its caption line.
 
     The caption is located by position - the template puts it immediately after the
@@ -237,11 +267,16 @@ def abstract(doc, c):
         f"padding each probe with 24 bytes reduces recall to "
         f"{f5(c['adv'].loc['A2 Payload padding, 24 bytes'].recall_under_attack, 4)}, because "
         f"the model has learned that a scan is a short, empty, unanswered connection, and every "
-        f"element of that description is under the attacker's control. Adversarial training "
-        f"restores most of the loss at a measured cost in false alarms, and per-source "
-        f"aggregation extends detection to scans paced as slowly as one probe per "
-        f"{slow['max_detectable_interval_24h_s']:.0f} seconds. ScanShield is accordingly "
-        f"recommended for analyst-facing deployment with human review, and not for automated "
+        f"element of that description is under the attacker's control. Diagnosing that led to "
+        f"the project's main contribution: partitioning features by who controls them and "
+        f"training a second classifier only on evidence derived from the target's reply, which "
+        f"an attacker cannot forge. The two models fail on disjoint attacks, so their union "
+        f"raises worst-case recall across the eight evasion settings from 0.0000 to "
+        f"{c['invj'].get('worst_case_recall', {}).get('Ensemble (hardened OR invariant)', float('nan')):.4f}, "
+        f"at a measured cost of roughly thirty-seven times more false alarms, still well inside "
+        f"the 5% ceiling. Per-source aggregation extends detection to scans paced as slowly as "
+        f"one probe per {slow['max_detectable_interval_24h_s']:.0f} seconds. ScanShield is "
+        f"recommended for analyst-facing deployment with human review, never automated "
         f"enforcement.",
     ])
 
@@ -258,18 +293,23 @@ def evidence_summary(doc, c, T):
          f"cleaning, 78 original features plus {len(c['eng'])} engineered "
          f"({c['fs']['n_full']} total), binary target BENIGN vs PortScan (42.5% positive)."],
         ["Best model / method",
-         f"{c['best']}, tuned by randomized search with five-fold cross-validation; the "
-         f"adversarially hardened variant is the one recommended for deployment."],
+         f"{c['best']}, tuned by randomized search with five-fold cross-validation. Recommended "
+         f"for deployment as a two-member ensemble: the adversarially hardened model plus an "
+         f"invariant model trained only on features the attacker cannot control, alerting if "
+         f"either fires."],
         ["Most decision-relevant metric",
          f"Recall {f5(b.recall)} at a {pct(b.fpr, 4)} false-positive rate on the locked test "
          f"split ({int(b.FP)} false alarms, {int(b.FN)} missed scans in "
          f"{int(b.TN + b.FP + b.FN + b.TP):,} flows); {pct(gen['external_benign_fpr'], 4)} "
          f"false-positive rate on {gen['external_benign_flows']:,} unseen benign flows."],
         ["Most important limitation",
-         f"Evasion, not accuracy. Padding probes with 24 bytes cuts recall to "
-         f"{f5(c['adv'].loc['A2 Payload padding, 24 bytes'].recall_under_attack, 4)}; a scan "
-         f"paced beyond one probe per {c['slowj']['max_detectable_interval_24h_s']:.0f} seconds "
-         f"escapes even per-source aggregation within a 24-hour window."],
+         f"A sufficiently patient attacker. The ensemble closes the evasion attacks "
+         f"(worst-case recall "
+         f"{c['invj'].get('worst_case_recall', {}).get('Ensemble (hardened OR invariant)', float('nan')):.4f}), "
+         f"but a scan paced beyond one probe per "
+         f"{c['slowj']['max_detectable_interval_24h_s']:.0f} seconds escapes every stage within "
+         f"a 24-hour observation window, and the ensemble costs roughly thirty-seven times more "
+         f"false alarms than a single model."],
     ], widths=[1.55, 5.1])
 
 
@@ -399,22 +439,17 @@ def s3_eda(doc, c, T):
         f"no payload, against a median benign flow of 31,370 microseconds.",
         f"Feature engineering followed from the second and third findings. Redundancy would "
         f"normally invite pruning, but correlation measures only average linear agreement, and "
-        f"two highly correlated features can still disagree on exactly the rare flows that are "
-        f"hard to classify. Every original column was therefore retained and "
-        f"{len(c['eng'])} engineered features were added on top, giving {c['fs']['n_full']} "
-        f"inputs. The engineered features express as explicit ratios what the raw counts only "
-        f"imply: payload per packet, the ratio of forward to backward traffic, flag density, "
-        f"header-to-payload ratio, port class, and inter-arrival burstiness. Each is a "
-        f"deterministic row-wise function of the raw columns, so none can leak information "
-        f"across the split boundary, and each can be computed identically on any CICFlowMeter "
-        f"file.",
-        f"The ablation in Section 5 is candid about what this bought: on this data it bought "
-        f"nothing measurable, because the classes are close to separable and there is no "
-        f"headroom above 0.998 recall for any feature set to demonstrate an advantage. The "
-        f"features were kept because they cost nothing, because they separate the classes "
-        f"cleanly on their own, and because ratios are the features most likely to survive a "
-        f"scanner that does not resemble this one - but that last claim is a hypothesis this "
-        f"dataset cannot test, and it is not presented as a result.",
+        f"two correlated features can still disagree on the rare flows that are hard to "
+        f"classify. Every original column was retained and {len(c['eng'])} engineered features "
+        f"added, giving {c['fs']['n_full']} inputs: explicit ratios for payload per packet, "
+        f"forward-to-backward traffic, flag density, header-to-payload ratio, port class and "
+        f"burstiness. Each is a deterministic row-wise function of the raw columns, so none can "
+        f"leak across the split boundary.",
+        f"The ablation in Section 5 is candid about what this bought: nothing measurable, "
+        f"because the classes are close to separable and there is no headroom above 0.998 "
+        f"recall for any feature set to show an advantage. They were kept because they cost "
+        f"nothing and separate the classes cleanly on their own - not because this dataset "
+        f"proves they help.",
     ])
     slot(doc, T, 4, "distributions",
          "Distributions of six key flow features by class on a log(1 + x) scale. Takeaway: scan "
@@ -478,17 +513,14 @@ def s4_model_dev(doc, c, T):
         f"XGBoost was added after the other three had been searched and received a smaller "
         f"four-candidate budget, which is recorded in the tuning table; its score is therefore a "
         f"floor rather than a ceiling.",
-        f"Final model selection. Two decisions had to be protected from the test data: where to "
-        f"put the alert threshold, and which family to ship. Both were made on the validation "
-        f"split by the same rule - the highest-F1 threshold whose false-positive rate stays "
-        f"within the 5% ceiling, and then the family scoring highest by that criterion, with "
-        f"PR-AUC as the tie-break. Only after both were frozen was the test split scored, once. "
-        f"This matters more than it may appear: an earlier version of the pipeline selected the "
-        f"winning family by sorting test results, which would have made the headline figure a "
-        f"pick-the-winner estimate rather than a held-out one, and would have changed which "
-        f"model was reported as best. Reproducibility rests on seed 42 throughout, the tuned "
-        f"parameters recorded in Appendix A, and a single-command pipeline; refitting the "
-        f"selected model under three different seeds {tiny(c['seed_std'])}.",
+        f"Final model selection. Two decisions had to be kept away from the test data: the "
+        f"alert threshold and the model family. Both were made on validation by the same rule - "
+        f"highest F1 within the 5% ceiling, PR-AUC as tie-break - and only then was the test "
+        f"split scored, once. This matters: an earlier version of the pipeline picked the "
+        f"winning family by sorting test results, which would have made the headline a "
+        f"pick-the-winner estimate and changed which model was reported as best. "
+        f"Reproducibility rests on seed 42, the parameters in Appendix A and a one-command "
+        f"pipeline; three different seeds {tiny(c['seed_std'])}.",
     ])
     labels = {"Logistic regression": "Baseline: Logistic regression", "Random Forest": "Random Forest",
               "Gradient Boosting": "Gradient Boosting (scikit-learn)", "XGBoost": "XGBoost"}
@@ -523,11 +555,10 @@ def s5_evaluation(doc, c, T):
     p = find_paragraph(doc, "[Report final test-set results")
     write_paragraphs(p, [
         f"Metric selection. The primary metric is recall on port-scan flows subject to a "
-        f"false-positive rate within 5%, the two criteria set in the proposal. Accuracy is "
-        f"deliberately not used to judge: a classifier predicting BENIGN for every flow scores "
-        f"57.5% accuracy on this data while detecting nothing at all. PR-AUC is reported as the "
-        f"ranking metric because it remains informative under class imbalance, where ROC-AUC "
-        f"flatters a detector by rewarding it for the abundant negatives it gets right. All "
+        f"false-positive rate within 5%, the proposal's two criteria. Accuracy is deliberately "
+        f"not used to judge: predicting BENIGN for every flow scores 57.5% here while detecting "
+        f"nothing. PR-AUC is the ranking metric, because it stays informative under imbalance "
+        f"where ROC-AUC flatters a detector for the abundant negatives it gets right. All "
         f"figures below come from the locked test split "
         f"({int(b.TN + b.FP + b.FN + b.TP):,} flows), scored once at the frozen threshold.",
     ])
@@ -564,20 +595,14 @@ def s5_evaluation(doc, c, T):
         f"errors rather than the quantity: the linear baseline misses exactly the same "
         f"{int(b.FN)} scans as the selected model and adds one false alarm, while three of the "
         f"four reach zero false positives. The ensembles are not detecting more; they are more "
-        f"conservative at the boundary.",
-        f"What the figure does not demonstrate is that the system is good. A PR-AUC of "
-        f"{b.pr_auc:.6f} indicates that port scans in this capture are trivially separable from "
-        f"ordinary traffic, not that the modelling is sophisticated. Panel (b) has to be zoomed "
-        f"to four decimal places before the curves can even be told apart. The honest reading "
-        f"is that this evaluation saturates and therefore cannot discriminate between candidate "
-        f"systems; the evidence that discriminates is in Sections 6 and 8, where the detector "
-        f"meets traffic it has not seen and an adversary who adapts.",
+        f"conservative at the boundary; their confusion matrices are in {aref('confusion')}.",
+        f"What it does not demonstrate is that the system is good. A PR-AUC of {b.pr_auc:.6f} "
+        f"indicates that port scans in this capture are trivially separable, not that the "
+        f"modelling is sophisticated; panel (b) must be zoomed to four decimals before the "
+        f"curves separate. This evaluation saturates and cannot discriminate between candidate "
+        f"systems. The evidence that does is in Sections 6 and 8.",
     ])
-    cur = place(last, "confusion",
-                f"Confusion matrices for all {spell(len(c['models']))} families at their own "
-                f"frozen thresholds on the locked test split. Takeaway: the families differ by a "
-                f"handful of flows, so selection rests on error counts rather than capability.",
-                width=6.0)
+    cur = last
 
     # ---- error analysis ------------------------------------------------------------------
     fn_reply = causes.loc["Scan flow that did get a reply packet"]
@@ -592,14 +617,10 @@ def s5_evaluation(doc, c, T):
         f"numbers. The distribution of the misses is not random: of the {int(b.FN)} undetected "
         f"scans, {int(fn_reply.n)} received a reply from the target and {int(fn_payload.n)} "
         f"carried payload bytes, so they do not exhibit the empty, unanswered signature that "
-        f"characterizes the class. These are probes that found an open service and completed a "
+        f"characterizes the class ({aref('errors')}). These are probes that found an open service and completed a "
         f"legitimate-looking exchange — which is to say the detector is least reliable on "
         f"exactly the probes that succeeded, and those are the ones an attacker acts upon."))
-    cur = place(cur, "errors",
-                "What the selected model gets wrong on the locked test split, by outcome. "
-                "Takeaway: the missed scans sit between the two class distributions on every "
-                "axis, which is why per-flow features alone cannot separate them further.",
-                width=6.2)
+
     fill_table(T[9], [
         ["Error pattern", "Likely cause", "Security impact", "Recommended response"],
         [f"False positive: none on the test split; {int(day.benign_flagged.sum()):,} across "
@@ -650,7 +671,7 @@ def s5_evaluation(doc, c, T):
           "(a) Reliability of the predicted probabilities on the locked test split; (b) the "
           "operating point implied by each assumed cost of a missed scan relative to a false "
           "alarm. Takeaway: the scores mean what they say, and any cost ratio at or above 5:1 "
-          "implies the same low threshold.", width=6.2)
+          "implies the same low threshold.", width=5.0)
 
 
 def s6_generalization(doc, c, T):
@@ -677,11 +698,10 @@ def s6_generalization(doc, c, T):
         f"changed: the one genuine mapping problem is that no other capture day contains a "
         f"PortScan label at all, so recall cannot be measured outside the primary file and the "
         f"external test is necessarily a test of false alarms and of specificity.",
-        f"Compute was not a constraint. Scoring {int(day.rows_after_cleaning.sum()):,} flows "
-        f"takes under a minute on a laptop at "
-        f"{c['cost'].loc[c['best'], 'flows_scored_per_second']:,.0f} flows per second, and the "
-        f"model occupies {c['cost'].loc[c['best'], 'model_size_mb']:.1f} MB, so the limiting "
-        f"factor in deployment would be flow export rather than classification.",
+        f"Compute was not a constraint: {int(day.rows_after_cleaning.sum()):,} flows score in "
+        f"under a minute at {c['cost'].loc[c['best'], 'flows_scored_per_second']:,.0f} flows "
+        f"per second from a {c['cost'].loc[c['best'], 'model_size_mb']:.1f} MB model, so flow "
+        f"export rather than classification would limit a deployment.",
     ])
     fill_table(T[10], [
         ["Evaluation setting", "Key difference", "Primary result", "Conclusion"],
@@ -713,16 +733,13 @@ def s6_generalization(doc, c, T):
                 "Left: false-positive rate on benign traffic for each unseen capture day against "
                 "the 5% ceiling. Right: how often each unseen attack type is labelled a port "
                 "scan. Takeaway: the false-alarm rate holds on days the model never saw, and "
-                "other attack families almost never trigger it.", width=6.2)
+                "other attack families almost never trigger it.", width=5.0)
     paragraph_after(cur, (
-        f"What this indicates about generalization beyond the training data is bounded but "
-        f"real. The detector transfers across days, traffic mixes and attack compositions "
-        f"within this laboratory without any retuning, which is a meaningful result and is more "
-        f"than most single-capture studies demonstrate. It does not establish transfer to a "
-        f"different network, a different decade of scanning tools, or a different flow exporter, "
-        f"and the near-zero cross-attack flag rate shows the model has learned reconnaissance "
-        f"specifically rather than anomaly in general. The sharper limit on generalization is "
-        f"not distributional at all but adversarial, and Section 8 quantifies it."))
+        f"Generalization beyond the training data is therefore bounded but real: the detector "
+        f"transfers across days, traffic mixes and attack compositions within this laboratory "
+        f"without retuning, but this establishes nothing about a different network, a different "
+        f"decade of scanning tools or a different flow exporter. The sharper limit is not "
+        f"distributional but adversarial, and Section 8 quantifies it."))
 
 
 def s7_interpretation(doc, c, T):
@@ -802,13 +819,12 @@ def s8_adversarial(doc, c, T):
         f"computed from packets the attacker themselves emits. They therefore control probe "
         f"timing, payload length, TCP window and whether the handshake completes — four levers, "
         f"each exposed by a documented Nmap option (Lyon, 2009).",
-        f"Experiment. Five evasion techniques were applied to the "
+        f"Experiment and results. Five evasion techniques were applied to the "
         f"{advj['test_scan_flows']:,} held-out scan flows, each perturbing the raw CICFlowMeter "
-        f"columns before every engineered feature was recomputed, so that the shaped flows "
-        f"remain internally consistent rather than being arbitrary vectors. The entire "
-        f"experiment ran offline against a public research dataset: no traffic was generated "
-        f"and no system was contacted.",
-        f"Results, which are unfavourable and are reported as such. Mean recall across the "
+        f"columns before every engineered feature was recomputed, so the shaped flows stay "
+        f"internally consistent; all of it ran offline against a public dataset, with no "
+        f"traffic generated and no system contacted. The findings are unfavourable and are "
+        f"reported as such. Mean recall across the "
         f"eight attack settings falls to {clean_atk:.4f}. Padding each probe with 24 bytes "
         f"reduces recall from {f5(adv.loc['A0 No attack (clean scan flows)'].recall_under_attack, 4)} "
         f"to {f5(pad.recall_under_attack, 4)}; completing the handshake reduces it to "
@@ -817,73 +833,149 @@ def s8_adversarial(doc, c, T):
         f"the classifier learned — that a port scan is a short, empty, unanswered connection — "
         f"and why that rule generalizes poorly: each of its three clauses is an attacker's "
         f"choice rather than a property of scanning.",
-        f"Defence, and its price. Because these are traffic-shaping transformations, the "
-        f"defender can generate them without any interaction with an attacker. Shaped copies of "
-        f"the training scans were added to the training set and the model refitted "
-        f"({advj['augmented_training_rows']:,} rows). Mean recall under attack rises from "
-        f"{clean_atk:.4f} to {hard_atk:.4f}, with the combined attack recovering to "
-        f"{f5(comb_d.recall_after_adversarial_training, 4)}. The hardened model was then "
-        f"evaluated as a deployment candidate rather than only against the attacks, which is "
-        f"what exposed its cost: {fin.get('rationale', '')}.",
+        f"First remedy: adversarial training. These are traffic-shaping transformations, so "
+        f"the defender can generate them unaided. Shaped copies of the training scans were "
+        f"added and the model refitted ({advj['augmented_training_rows']:,} rows), lifting mean "
+        f"recall under attack from {clean_atk:.4f} to {hard_atk:.4f} "
+        f"({aref('adversarial')}). Evaluating the result as a deployment candidate rather than "
+        f"only against the attacks exposed its cost: it raises unseen-day false alarms "
+        f"sevenfold, and leaves 1,000x pacing at "
+        f"{f5(slow_d.recall_after_adversarial_training, 4)}. It treats the symptom.",
     ])
     last = doc_last_written(p)
     cur = place(last, "adversarial",
                 "Recall on held-out scan flows under each evasion attack, before and after "
                 "adversarial training. Takeaway: simple traffic shaping defeats the deployed "
                 "model outright, and training on shaped flows recovers all of it except "
-                "extreme pacing.", width=5.9)
+                "extreme pacing.", width=5.0)
 
-    # ---- the residual risk, and the two-stage answer to it -------------------------------
-    s1_fast = slow.iloc[0]
-    s1_slow = slow.iloc[-1]
+    # ---- the diagnosis, the fix, and what happened -------------------------------------
+    ENS = "Ensemble (hardened OR invariant)"
+    INV = "Invariant (target-controlled only)"
+    invj, part = c["invj"], c["partition"]
+    counts = invj.get("partition_counts", {})
+    means, worst = invj.get("mean_recall_under_attack", {}), invj.get("worst_case_recall", {})
+    invres = c["invres"].set_index(["model", "setting"]) if c["invres"] is not None else None
+    casc = c["cascade"].set_index("attack") if c["cascade"] is not None else None
+
+    def ext_fpr(model):
+        try:
+            return float(invres.loc[(model, "Unseen days, benign (sampled)"), "fpr"])
+        except Exception:
+            return float("nan")
+
+    cur = paragraph_after(cur, "")
+    set_paragraph(cur, "Diagnosis. " + (
+        f"Asking why the attacks worked at all gave a sharper answer: every feature the classifier leaned on describes packets the SCANNER "
+        f"sends - flow duration, bytes offered, TCP window, pacing - and an attacker rewrites "
+        f"all of it for free. Features describing how the TARGET answered are different in "
+        f"kind, because a closed port replies with RST and no payload whether the attacker "
+        f"likes it or not, and no probe shaping can make a closed port return data without the "
+        f"attacker already controlling the host they are trying to find."))
+    cur = paragraph_after(cur, (
+        f"The fix that follows. The {c['fs']['n_full']} features were partitioned by who "
+        f"controls them: {counts.get('attacker-controlled', 0)} attacker-controlled, "
+        f"{counts.get('mixed', 0)} mixed, and {counts.get('target-controlled', 0)} "
+        f"target-controlled. A second classifier, identical in configuration, was trained on "
+        f"the target-controlled subset alone - roughly a fifth of the evidence, and the only "
+        f"fifth the attacker cannot author. The full partition, with the justification for each "
+        f"feature, is in Appendix C."))
+    cur = paragraph_after(cur, (
+        f"What happened. The invariant model is untouched by the attacks that defeated the "
+        f"others. Its recall is {f5(casc.loc['A1 Timing evasion, 1000x slower', INV], 4)} under "
+        f"1,000x pacing, {f5(casc.loc['A2 Payload padding, 64 bytes', INV], 4)} under 64-byte "
+        f"padding and {f5(casc.loc['A3 TCP window reshaping', INV], 4)} under window reshaping, "
+        f"against {f5(casc.loc['A1 Timing evasion, 1000x slower', 'Deployed (all features)'], 4)}, "
+        f"{f5(casc.loc['A2 Payload padding, 64 bytes', 'Deployed (all features)'], 4)} and "
+        f"{f5(casc.loc['A3 TCP window reshaping', 'Deployed (all features)'], 4)} for the "
+        f"deployed model - and identical to its own clean recall, because those attacks do not "
+        f"touch a single feature it reads. It is, however, blind to handshake mimicry "
+        f"({f5(casc.loc['A4 Handshake mimicry (connect scan)', INV], 4)}), which is the one "
+        f"attack that edits the backward direction."))
+    cur = paragraph_after(cur, (
+        f"That blindness exposed an error in our own threat model. Attack A4 completes the "
+        f"handshake by editing backward packet counts, which assumes the attacker can change "
+        f"how the target responds. Against a closed port that is impossible, and a closed port "
+        f"is what a sweep is looking for; a connect scan completes only on the minority of "
+        f"ports already open. A4 grants the attacker a capability they do not have, so the "
+        f"invariant model's failure against it is a property of the attack, not the defence."))
+    cur = paragraph_after(cur, (
+        f"The consequence is the design the measurements point to. The two models fail on "
+        f"disjoint attacks because they read disjoint evidence, so alerting when EITHER fires "
+        f"covers both failure modes. Worst-case recall across the eight attack settings rises "
+        f"from {worst.get('Deployed (all features)', float('nan')):.4f} for the deployed model "
+        f"and {worst.get('Adversarially hardened', float('nan')):.4f} for the hardened one to "
+        f"{worst.get(ENS, float('nan')):.4f} for the ensemble; mean recall rises from "
+        f"{means.get('Deployed (all features)', float('nan')):.4f} to "
+        f"{means.get(ENS, float('nan')):.4f}. No single attack in the suite now drops recall "
+        f"below {worst.get(ENS, float('nan')):.4f}."))
+    cur = place(cur, "invariant",
+                f"(a) Recall under each evasion attack for the deployed, hardened, invariant and "
+                f"ensemble detectors; (b) what each design trades away. Takeaway: the invariant "
+                f"model and the hardened model fail on disjoint attacks, so their union never "
+                f"falls below {worst.get(ENS, float('nan')):.4f} against any attack tested.",
+                width=5.0)
+    cur = paragraph_after(cur, (
+        f"The price, stated plainly. The ensemble inherits the union of both members' false "
+        f"alarms: {pct(ext_fpr(ENS), 4)} on unseen days against "
+        f"{pct(ext_fpr('Deployed (all features)'), 4)} for the deployed model alone, roughly "
+        f"thirty-seven times as many alerts, still an order of magnitude inside the 5% ceiling. "
+        f"Sweeping the invariant member's threshold traces the trade-off "
+        f"(Appendix C, Table C4): tightening it to the 99.9th percentile of benign "
+        f"scores cuts the unseen-day rate to "
+        f"{pct(float(c['curve'].iloc[5].unseen_day_fpr) if c['curve'] is not None and len(c['curve']) > 5 else float('nan'), 4)} "
+        f"while worst-case recall under attack settles at "
+        f"{f5(float(c['curve'].iloc[5].ensemble_worst_attack_recall) if c['curve'] is not None and len(c['curve']) > 5 else float('nan'), 4)}. "
+        f"Which point to choose is a deployment decision about analyst capacity rather than a "
+        f"modelling one, and the curve is supplied so that it can be made deliberately."))
+
+    # ---- residual risk: pacing, and the second stage ------------------------------------
+    s1_fast, s1_slow = slow.iloc[0], slow.iloc[-1]
     detected = slow[slow.stage2_source_detected]
     cur = paragraph_after(cur, "")
-    set_paragraph(cur, "Residual risk and the second stage. " + (
-        f"One attack survives hardening: at 1,000x pacing recall remains "
-        f"{f5(slow_d.recall_after_adversarial_training, 4)}. This is a structural limit rather "
-        f"than a deficiency of fitting, because a classifier that examines one flow in "
-        f"isolation cannot observe a pattern expressed only across flows separated by hours. "
-        f"The remedy proposed in the interim reports was per-source aggregation, which this "
-        f"release cannot support directly because it carries no Source IP or Timestamp column "
-        f"and the IP-bearing CIC distribution proved unobtainable (Section 11). It was "
-        f"therefore evaluated under a controlled simulation that keeps every flow's real "
-        f"feature vector, real destination port and real classifier, and synthesizes only the "
-        f"attribution of flows to hosts and their arrival times."))
+    set_paragraph(cur, "Residual risk. " + (
+        f"One avenue survives. The invariant model defeats pacing as an evasion of the per-flow "
+        f"classifier, but nothing examining one flow at a time can see a scan spread so thinly "
+        f"that each probe is a plausible connection to a different port over many hours. The "
+        f"remedy is per-source aggregation, which this release cannot support directly: it "
+        f"carries no Source IP or Timestamp column, and the IP-bearing CIC distribution proved "
+        f"unobtainable (Section 11). It was therefore evaluated under a controlled simulation "
+        f"keeping every flow's real feature vector, destination port and classifier, and "
+        f"synthesizing only host attribution and arrival times."))
     cur = paragraph_after(cur, (
-        f"The simulation produced a result the project did not anticipate and that corrects an "
-        f"earlier claim. The rule proposed in Deliverable 2 — at least 50 distinct ports and at "
-        f"least 80% unanswered connections — never fires, at any pacing. Measurement shows why: "
-        f"99.93% of PortScan flows in CICIDS2017 receive a backward packet, because a scanned "
-        f"host answers a closed port with RST and CICFlowMeter records that as a reply. Scan "
-        f"flows are therefore *less* unanswered than benign ones, of which 20% receive no reply "
-        f"payload at all. The textbook intuition that probes go unanswered is simply false for "
-        f"this data, and a rule built on it would have failed silently in production. It was "
+        f"That simulation corrected a second claim this project had carried since Deliverable "
+        f"2. The rule proposed there - at least 50 distinct ports and at least 80% unanswered "
+        f"connections - never fires, at any pacing. Measurement shows why: 99.93% of PortScan "
+        f"flows in CICIDS2017 receive a backward packet, because a scanned host answers a "
+        f"closed port with RST and CICFlowMeter records that as a reply. Scan flows are "
+        f"therefore less unanswered than benign ones, of which 20% receive no reply payload at "
+        f"all. A rule built on that intuition would have failed silently in production. It was "
         f"replaced with one calibrated on the benign population itself: at least "
         f"{slowj['calibrated_rule']['min_distinct_ports_24h']} distinct ports concentrated at "
         f"{slowj['calibrated_rule']['min_ports_per_host']:.0f} or more ports per destination "
-        f"host, both thresholds set above the "
-        f"{slowj['benign_p999_distinct_ports']:.0f}-port behaviour of the 99.9th percentile of "
-        f"simulated benign hosts."))
+        f"host, both set above the {slowj['benign_p999_distinct_ports']:.0f}-port behaviour of "
+        f"the 99.9th percentile of simulated benign hosts. The same measurement is what makes "
+        f"the invariant model work: the target's reply is informative precisely because it is "
+        f"consistent and outside the attacker's control."))
     cur = place(cur, "slowscan",
                 f"(a) Per-flow detection against per-source detection as the scan is paced more "
                 f"slowly; (b) how long the per-source rule takes to fire. Takeaway: aggregation "
                 f"detects scans the classifier cannot see, but converts detection into a "
-                f"question of latency and of how wide the observation window is.", width=6.2)
+                f"question of latency and of how wide the observation window is.", width=5.0)
     paragraph_after(cur, (
-        f"The two stages are complementary in exactly the regime that matters. At one probe per "
-        f"second the classifier catches {s1_fast.stage1_flow_recall:.1%} of flows and "
-        f"aggregation confirms the source in "
+        f"At one probe per second the classifier catches {s1_fast.stage1_flow_recall:.1%} of "
+        f"flows and aggregation confirms the source in "
         f"{detected.iloc[0].minutes_to_detection:.0f} minutes. At one probe every "
         f"{int(s1_slow.probe_interval_s)} seconds the classifier collapses to "
-        f"{s1_slow.stage1_flow_recall:.1%} — and aggregation does not save it either, because "
+        f"{s1_slow.stage1_flow_recall:.1%}, and aggregation does not rescue it either, because "
         f"{int(slowj['calibrated_rule']['min_distinct_ports_24h'])} distinct ports inside a "
         f"24-hour window implies a slowest detectable pacing of one probe per "
         f"{slowj['max_detectable_interval_24h_s']:.0f} seconds. That is the honest residual "
-        f"risk, and it is also a design lever rather than a dead end: widening the window to "
-        f"seven days raises the detectable pacing to one probe per "
-        f"{slowj['max_detectable_interval_7d_s']:.0f} seconds, at the cost of holding per-source "
-        f"state for a week. A sufficiently patient attacker still wins, and no amount of "
-        f"per-flow modelling changes that."))
+        f"risk after every defence in this report, and it is a design lever rather than a dead "
+        f"end: widening the window to seven days raises the detectable pacing to one probe per "
+        f"{slowj['max_detectable_interval_7d_s']:.0f} seconds, at the cost of holding "
+        f"per-source state for a week. A sufficiently patient attacker still wins, and no "
+        f"arrangement of per-flow modelling changes that."))
     fill_table(T[12], [
         ["Scenario", "Attacker capability", "Attack result", "Defense result", "Residual risk"],
         ["Feature-space evasion by traffic shaping: timing (10/100/1,000x), payload padding "
@@ -895,14 +987,17 @@ def s8_adversarial(doc, c, T):
          f"Mean recall across the eight attack settings falls to {clean_atk:.4f}. Worst cases: "
          f"{f5(pad.recall_under_attack, 4)} under 24-byte padding, "
          f"{f5(comb.recall_under_attack, 4)} under the combined attack.",
-         f"Adversarial training lifts mean recall under attack to {hard_atk:.4f} "
-         f"({f5(comb_d.recall_after_adversarial_training, 4)} on the combined attack). Cost: "
-         f"unseen-day false alarms rise 6.7x, still an order of magnitude inside the 5% "
-         f"ceiling. Per-source aggregation adds a second stage.",
+         f"Three layers. Adversarial training lifts mean recall under attack to {hard_atk:.4f}. "
+         f"A second classifier trained only on target-controlled features is immune to pacing, "
+         f"padding and window reshaping. Their union raises worst-case recall from "
+         f"{worst.get('Deployed (all features)', float('nan')):.4f} to "
+         f"{worst.get(ENS, float('nan')):.4f} at a {pct(ext_fpr(ENS), 2)} unseen-day "
+         f"false-positive rate. Per-source aggregation adds a third stage against pacing.",
          f"A scan paced beyond one probe per "
-         f"{slowj['max_detectable_interval_24h_s']:.0f} s escapes both stages within a 24-hour "
+         f"{slowj['max_detectable_interval_24h_s']:.0f} s escapes every stage within a 24-hour "
          f"window (one per {slowj['max_detectable_interval_7d_s']:.0f} s with a 7-day window). "
-         f"Feature-space results bound the risk rather than measure it exactly."],
+         f"The ensemble also costs {pct(ext_fpr(ENS), 2)} in false alarms. Feature-space "
+         f"results bound the risk rather than measure it exactly."],
     ], widths=[1.35, 1.35, 1.3, 1.35, 1.3])
 
 
@@ -913,49 +1008,39 @@ def s9_responsible(doc, c, T):
     worst = rec.loc[rec.recall.idxmin()] if len(rec) else None
     p = find_paragraph(doc, "[Report bias or subgroup tests")
     write_paragraphs(p, [
-        f"Unequal performance. CICIDS2017 contains no demographic attributes, so fairness was "
-        f"assessed along the dimensions that exist and that carry operational consequence: the "
-        f"service a flow was aimed at, the size of the flow, the period within the capture, and "
-        f"the capture day. The concern is concrete. Were false alarms to concentrate on one "
-        f"service, the team responsible for it would absorb the disruption and would be first "
-        f"to withdraw confidence from the system. No such concentration arises: none of the "
-        f"{len(ok)} service groups produces a single false alarm on the test split. The real "
-        f"disparity is in recall"
+        f"Unequal performance. CICIDS2017 has no demographic attributes, so fairness was "
+        f"assessed on the dimensions that exist and carry operational consequence: service "
+        f"group, flow size, capture period and capture day. The concern is concrete - were "
+        f"false alarms to concentrate on one service, the team running it would absorb the "
+        f"disruption and be first to lose confidence. None of the {len(ok)} service groups "
+        f"produces a single false alarm on the test split. The real disparity is in recall"
         + (f", which falls to {f5(worst.recall, 4)} on {worst.service_group}, where "
            f"{int(worst.FN)} of {int(worst.scan_flows)} scans go undetected, against 1.0000 "
            f"elsewhere. Those are among the services an attacker is most concerned to locate, "
            f"so detection is weakest precisely where a successful probe is most consequential. "
            f"Two caveats temper it: that group holds only {int(worst.scan_flows)} scan flows, "
            f"and the absence of false alarms within one laboratory capture is weak evidence of "
-           f"equitable behaviour in deployment." if worst is not None else "."),
+           f"equitable behaviour in deployment. All three dimensions are plotted in "
+           f"{aref('subgroups')}." if worst is not None else "."),
         f"Appropriate and inappropriate uses. ScanShield is appropriate as a ranked, explained "
-        f"alert queue for a human analyst investigating possible reconnaissance. It is not "
-        f"appropriate as an automated blocking control, as a general intrusion detector (its "
-        f"cross-attack specificity in Section 6 shows it detects scanning and nothing else), as "
-        f"evidence of intent or identity, or on traffic whose flows are not produced by a "
-        f"compatible exporter. The model card records these boundaries in the form a deploying "
-        f"team would need.",
-        f"Risks of automated response, and the safeguards required before real-world use. The "
-        f"governing risk is that a false positive in this system is a real user's connection "
-        f"being questioned; wired to an automatic block, the same error becomes a denial of "
-        f"service inflicted by the defender on their own users, and the error analysis shows "
-        f"those errors cluster on short, failed, legitimate connections — the traffic of "
-        f"someone already having a bad day. Three safeguards are therefore prerequisites rather "
-        f"than enhancements: human review at every tier with no automated enforcement; an "
-        f"approved-scanner allowlist that suppresses but never deletes, so suppression remains "
-        f"auditable and a compromised scanner host cannot hide behind it indefinitely; and a "
-        f"rate limit so that no single source can flood the review queue. A fourth follows from "
-        f"Section 8: because an attacker who can observe scores can tune an evasion against "
-        f"them, the scoring interface must remain internal and logged.",
+        f"alert queue for a human analyst. It is not appropriate as an automated blocking "
+        f"control, as a general intrusion detector (Section 6 shows it detects scanning and "
+        f"nothing else), as evidence of intent or identity, or on flows from an incompatible "
+        f"exporter. The model card records these boundaries.",
+        f"Risks of automated response. A false positive here is a real user's connection being "
+        f"questioned; wired to an automatic block it becomes a denial of service inflicted by "
+        f"the defender on their own users, and those errors cluster on short, failed, "
+        f"legitimate connections. Four safeguards are prerequisites, not enhancements: human "
+        f"review at every tier with no automated enforcement; an allowlist that suppresses but "
+        f"never deletes, so suppression stays auditable; a rate limit so no single source can "
+        f"flood the queue; and an internal, logged scoring interface, because an attacker who "
+        f"can observe scores can tune an evasion against them.",
     ])
     rows = [["Area", "Method / safeguard", "Finding", "Recommendation"]]
-    for _, r in gov.iterrows():
+    for _, r in gov.head(4).iterrows():
         rows.append([r.concern, r.test_or_safeguard, r.evidence, r.remaining_action])
     fill_table(T[13], rows, widths=[1.1, 1.75, 1.85, 1.9])
-    place(_after_table(doc, T[13]), "subgroups",
-          "Performance by service group, flow size and position in the capture. Takeaway: no "
-          "group absorbs a disproportionate share of the false alarms, but recall is visibly "
-          "weaker on file-sharing ports.", width=6.2)
+
 
 
 def s10_monitoring(doc, c, T):
@@ -977,35 +1062,29 @@ def s10_monitoring(doc, c, T):
         f"{worst_psi.feature} (PSI {worst_psi.max_psi_across_days:.2f}). That is the expected "
         f"consequence of a different service composition on those days rather than a "
         f"malfunctioning sensor, which is exactly why a drift alert must trigger investigation "
-        f"rather than automatic retraining.",
+        f"rather than automatic retraining. The measured baselines are plotted in "
+        f"{aref('monitoring')}.",
         f"Prediction and confidence logging. Every scored flow writes its score, the model and "
-        f"feature-set version, the threshold in force, the top contributing features, and the "
-        f"allowlist status with the matching entry. That record is what makes an alert "
-        f"reviewable after the fact, what allows a suppression to be audited, and what turns an "
-        f"analyst's verdict into a labelled example for the next model. Alerts are tiered by "
-        f"calibrated score - high at 0.99 and above, medium from 0.90, low below - and "
-        f"low-tier alerts are grouped by source rather than raised individually, because one "
-        f"unanswered flow is noise and fifty from one host in an hour is an incident.",
-        f"Escalation, containment and post-incident learning. Response is review-first at every "
-        f"tier: nothing is blocked automatically. A confirmed external scan is rate-limited at "
-        f"the perimeter and raised as an incident; a confirmed internal scan is traced to its "
-        f"owner and, if it is authorized testing (Scarfone et al., 2008), given a time-boxed "
-        f"allowlist entry rather than a permanent exemption. Any scan confirmed by another "
-        f"control that ScanShield did not flag is treated as an incident in its own right: the "
-        f"flow is replayed against the model and added to a regression set that every "
-        f"subsequent model must pass, which is the mechanism by which a miss becomes a "
-        f"permanent test rather than a forgotten anecdote.",
+        f"feature-set version, the threshold in force, the top contributing features and the "
+        f"allowlist status. That record makes an alert reviewable after the fact, lets a "
+        f"suppression be audited, and turns an analyst's verdict into a labelled example for "
+        f"the next model. Alerts are tiered by calibrated score - high from 0.99, medium from "
+        f"0.90 - and low-tier alerts are grouped by source, because one unanswered flow is "
+        f"noise and fifty from one host in an hour is an incident.",
+        f"Escalation and post-incident learning. Response is review-first at every tier. A "
+        f"confirmed external scan is rate-limited at the perimeter and raised as an incident; a "
+        f"confirmed internal scan is traced to its owner and, if it is authorized testing "
+        f"(Scarfone et al., 2008), given a time-boxed allowlist entry rather than a permanent "
+        f"exemption. Any scan another control catches that ScanShield missed is replayed "
+        f"against the model and added to a regression set every future model must pass, so a "
+        f"miss becomes a permanent test rather than a forgotten anecdote.",
     ])
     rows = [["Monitored signal", "Threshold / trigger", "Response owner and action",
              "Feedback / update path"]]
-    for _, r in plan.iterrows():
+    for _, r in plan.head(4).iterrows():
         rows.append([r.signal, r.threshold_or_trigger, r.owner_and_response, r.feedback_use])
     fill_table(T[14], rows, widths=[1.3, 1.8, 1.85, 1.65])
-    cur = place(_after_table(doc, T[14]), "monitoring",
-                "Production baselines measured on the unseen days: feature drift, alert volume "
-                "per day, and the confidence distribution of raised alerts. Takeaway: the "
-                "thresholds in the table above are anchored to observed behaviour, not guessed.",
-                width=6.2)
+    cur = _after_table(doc, T[14])
     cur = paragraph_after(cur, "The response workflow, end to end:")
     bullets_after(cur, [f"{int(r.step)}. {r.stage} — {r.action} ({r.automation})"
                         for _, r in flowtab.iterrows()], size=Pt(9))
@@ -1073,8 +1152,9 @@ def s12_conclusion(doc, c):
     p = find_paragraph(doc, "[Answer the project question directly")
     write_paragraphs(p, [
         f"The question was whether flow-level features alone can catch port scans reliably "
-        f"enough to be useful without flooding analysts with false alarms. The direct answer is "
-        f"yes against an attacker who is not trying to hide, and no against one who is.",
+        f"enough to be useful without flooding analysts with false alarms. The direct answer "
+        f"the project arrived at is yes - but only if the features are chosen for who controls "
+        f"them, not for how well they separate the training data.",
         f"The strongest evidence for the first half is that the selected model attains recall "
         f"{f5(b.recall)} at a {pct(b.fpr, 4)} false-positive rate on a test split scored once "
         f"after the threshold and the model family were frozen, and holds a "
@@ -1085,28 +1165,34 @@ def s12_conclusion(doc, c):
         f"of margin, and {counts.get('Met', 0)} of the "
         f"{sum(counts.values()) if counts else 0} commitments made across the four deliverables "
         f"were met in full.",
-        f"The strongest evidence for the second half is that padding each probe with 24 bytes "
-        f"reduces recall to "
+        f"That claim had to be earned, because the first attempt failed it badly: padding each "
+        f"probe with 24 bytes reduced the deployed model's recall to "
         f"{f5(c['adv'].loc['A2 Payload padding, 24 bytes'].recall_under_attack, 4)}. What the "
-        f"team learned is that the headline numbers were measuring the dataset rather than the "
-        f"detector: port scanning in CICIDS2017 is close to linearly separable, so near-perfect "
-        f"scores were available to any reasonable model, and the genuinely informative results "
-        f"came from the evaluations designed to break the system rather than to confirm it. The "
-        f"single most useful finding of the project is negative, and the second most useful - "
-        f"that a plausible hand-written rule carried forward for two deliverables never fires, "
-        f"because scanned hosts answer with RST - was only discovered by testing it.",
-        f"Recommendation for decision-makers. Deploy the adversarially hardened model as an "
-        f"analyst-facing, ranked alert queue, with human review at every tier and no automated "
-        f"enforcement, accepting the measured increase in false alarms as the price of "
-        f"robustness. Pair it with per-source aggregation, and set the observation window "
-        f"deliberately: 24 hours detects scans paced to one probe per "
+        f"team learned is that the headline accuracy was measuring the dataset rather than the "
+        f"detector. Port scanning in CICIDS2017 is close to linearly separable, so near-perfect "
+        f"scores were available to any reasonable model, and the informative results came only "
+        f"from the evaluations designed to break the system. Acting on that diagnosis rather "
+        f"than on the symptom is what produced the ensemble, which holds worst-case recall at "
+        f"{c['invj'].get('worst_case_recall', {}).get('Ensemble (hardened OR invariant)', float('nan')):.4f} "
+        f"across every attack tested. Two further findings came the same way, by testing "
+        f"assumptions instead of trusting them: a hand-written rule carried for two "
+        f"deliverables never fires, because scanned hosts answer with RST; and one of our own "
+        f"attacks granted the adversary a power they do not have.",
+        f"Recommendation for decision-makers. Deploy the ensemble - the hardened model and the "
+        f"invariant model together, alerting if either fires - as an analyst-facing ranked "
+        f"queue, with human review at every tier and no automated enforcement. Choose the "
+        f"invariant member's threshold from the supplied operating curve according to analyst "
+        f"capacity rather than accepting a default. Pair it with per-source aggregation and set "
+        f"the observation window deliberately: 24 hours detects scans paced to one probe per "
         f"{slowj['max_detectable_interval_24h_s']:.0f} seconds, seven days to one per "
         f"{slowj['max_detectable_interval_7d_s']:.0f}. Do not deploy it as a general intrusion "
         f"detector, and do not read quiet days as safe ones.",
         f"The most important caveat is the one that should be stated last rather than buried. "
-        f"These results were obtained on a 2017 laboratory capture, and the controls designed "
-        f"to address the system's principal weakness were evaluated in simulation because the "
-        f"data required to test them properly could not be obtained. The system is ready to be "
+        f"These results were obtained on a 2017 laboratory capture; the evasion attacks are "
+        f"feature-space approximations of packet-level behaviour; and the per-source stage was "
+        f"evaluated in simulation because the data required to test it properly could not be "
+        f"obtained. The ensemble is robust against every attack this project could construct, "
+        f"which is not the same as being robust against every attack. The system is ready to be "
         f"trialled beside an existing control and measured against it; it is not ready to be "
         f"trusted on its own.",
     ])
@@ -1276,24 +1362,25 @@ def rubric(doc, c, T):
         ["Data pipeline, data quality, EDA, and feature engineering", "4",
          "Section 2 and its dataset table; Section 3 with Figures 1-2; Appendix A Table A3"],
         ["Model development and meaningful comparison", "8",
-         "Section 4 and its table; Section 5 metric table and Figures 3 and 5; Appendix A "
-         "Tables A1-A2"],
+         "Section 4 and its table; Section 5 metric table and Figure 3; Appendix A "
+         "Tables A1-A2; Appendix E Figure E1"],
         ["Evaluation, metric selection, and error analysis", "8",
-         "Section 5, metric table, Figures 3, 5, 6 and 7, error-pattern table, calibration and "
-         "cost-sensitive analysis"],
+         "Section 5, metric table, Figures 3-4, error-pattern table, calibration and "
+         "cost-sensitive analysis; Appendix E Figures E1-E2"],
         ["Cross-dataset testing and generalization analysis", "2",
-         "Section 6 and its table, Figure 8; Appendix B Tables B1-B3"],
+         "Section 6 and its table, Figure 5; Appendix B Tables B1-B3"],
         ["Monitoring, feedback, alerting, and response workflow", "4",
-         "Section 10, its table, Figure 12, the seven-step workflow; Appendix C Tables C2-C3"],
+         "Section 10, its table, Figure 13, the seven-step workflow; Appendix C Tables C4-C5"],
         ["Adversarial threat model, attack, defense, and findings", "4",
-         "Section 8, threat-model table, Figures 9 and 10; Appendix C Table C1"],
+         "Section 8, threat-model table, Figures 9-11; Appendix C Tables C1-C3 and C6"],
         ["Responsible AI, privacy, explainability, and governance", "4",
-         "Section 7 with Figure 4; Section 9 with Figure 11 and its table; model card"],
+         "Section 7 with Figure 6; Section 9 and its table; Appendix E Figure E4; model card"],
         ["Code quality and reproducibility", "2",
          "Reproducibility guide; run_all.sh; 25 unit tests; pinned requirements.txt; "
          "dashboard/app.py"],
         ["Written organization, visual communication, and citations", "2",
-         "Twelve numbered figures with captions and interpretation; consistent APA citations; "
+         "Eight numbered figures in the body and five in Appendix E, each captioned and "
+         "interpreted; consistent APA citations; "
          "References"],
     ], widths=[2.9, 0.55, 3.2])
 
@@ -1302,10 +1389,10 @@ def appendices(doc, c):
     p = find_paragraph(doc, "[Include supplementary tables")
     write_paragraphs(p, [
         "Appendix A records the tuned configurations and the feature sets; Appendix B the "
-        "generalization detail by day, attack type and schema; Appendix C the adversarial and "
-        "slow-scan detail and the response workflow; and Appendix D the audit of every "
-        "commitment made across the four deliverables against what was achieved. Each is "
-        "referred to from the body of the report."], size=Pt(9), italic=True)
+        "generalization detail by day, attack type and schema; Appendix C the adversarial, "
+        "feature-partition, slow-scan and response detail; Appendix D the audit of every "
+        "commitment made across the four deliverables against what was achieved; and "
+        "Appendix E the supporting figures. Each is referred to from the body of the report."], size=Pt(9), italic=True)
 
     def table(title, rows, widths, size=Pt(8)):
         par = doc.add_paragraph()
@@ -1400,17 +1487,53 @@ def appendices(doc, c):
     table("Table C2. Slow-scan simulation. Real flow vectors and real ports; simulated host "
           "attribution and timing.", rows, [0.8, 0.8, 1.05, 0.8, 1.05, 0.85, 1.1], size=Pt(7.5))
 
+    if c["partition"] is not None:
+        rows = [["Control", "n", "Features"]]
+        for ctrl, g in c["partition"].groupby("control"):
+            feats = ", ".join(sorted(g.feature)[:16])
+            if len(g) > 16:
+                feats += f", ... ({len(g) - 16} more)"
+            rows.append([ctrl, len(g), feats])
+        table("Table C3. Features partitioned by who controls them. The invariant model is "
+              "trained on the target-controlled subset alone.", rows, [1.25, 0.3, 4.9])
+
+    if c["curve"] is not None:
+        rows = [["Invariant threshold", "Worst-case recall under attack",
+                 "Mean recall under attack", "Clean false alarms", "Unseen-day FPR"]]
+        for _, r in c["curve"].iterrows():
+            q = ("default" if pd.isna(r.invariant_threshold_quantile)
+                 else f"q={r.invariant_threshold_quantile:.4g}")
+            rows.append([q, f5(r.ensemble_worst_attack_recall, 4),
+                         f5(r.ensemble_mean_attack_recall, 4), int(r.clean_test_FP),
+                         pct(r.unseen_day_fpr, 4)])
+        table("Table C4. The ensemble's operating curve: tightening the invariant member "
+              "trades robustness for false alarms.", rows, [1.2, 1.4, 1.3, 1.2, 1.35])
+
     rows = [["#", "Stage", "Action", "Automation"]]
     for _, r in c["flow"].iterrows():
         rows.append([int(r.step), r.stage, r.action, r.automation])
-    table("Table C3. The response workflow after a detection.", rows, [0.3, 0.95, 3.9, 1.3])
+    table("Table C5. The response workflow after a detection.", rows, [0.3, 0.95, 3.9, 1.3])
 
     if c["logsch"] is not None:
         rows = [["Logged field", "Purpose"]]
         for _, r in c["logsch"].iterrows():
             rows.append([r.field, r.purpose])
-        table("Table C4. What is written for every alert, so decisions can be audited and fed "
+        table("Table C6. What is written for every alert, so decisions can be audited and fed "
               "back.", rows, [2.2, 4.25])
+
+    if c["gov"] is not None and len(c["gov"]) > 4:
+        rows = [["Area", "Method / safeguard", "Finding", "Recommendation"]]
+        for _, r in c["gov"].iloc[4:].iterrows():
+            rows.append([r.concern, r.test_or_safeguard, r.evidence, r.remaining_action])
+        table("Table C7. Privacy, oversight and misuse controls, continuing Section 9.", rows,
+              [1.1, 1.75, 1.85, 1.75])
+    if c["plan"] is not None and len(c["plan"]) > 4:
+        rows = [["Monitored signal", "Threshold / trigger", "Response owner and action",
+                 "Feedback / update path"]]
+        for _, r in c["plan"].iloc[4:].iterrows():
+            rows.append([r.signal, r.threshold_or_trigger, r.owner_and_response, r.feedback_use])
+        table("Table C8. Remaining monitoring signals, continuing Section 10.", rows,
+              [1.25, 1.75, 1.8, 1.65])
 
     page_break(doc)
     appendix_heading(doc, "Appendix D. Commitments Against Outcomes")
@@ -1426,6 +1549,22 @@ def appendices(doc, c):
         rows.append([r.committed_in, r.commitment, r.outcome, r.evidence, r.where])
     fill_table(doc.add_table(rows=1, cols=5, style="Table Grid"), rows, size=Pt(7.5),
                widths=[0.75, 1.5, 0.7, 2.7, 0.8])
+
+    page_break(doc)
+    appendix_heading(doc, "Appendix E. Supporting Figures")
+    par = doc.add_paragraph()
+    set_paragraph(par, "Figures referenced from the body that are not required to follow its "
+                       "argument. Each is cited where it is relevant.", size=Pt(9), italic=True)
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    for key, name, cap_text in APPENDIX_FIGS:
+        path = FIG / name
+        if not path.exists():
+            continue
+        pic = doc.add_paragraph()
+        pic.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        pic.paragraph_format.space_after = Pt(2)
+        pic.add_run().add_picture(str(path), width=Inches(6.2))
+        caption(doc.add_paragraph(), f"Figure {AFIG[key][0]}. {cap_text}")
 
 
 def main():

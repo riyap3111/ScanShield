@@ -13,7 +13,7 @@ from docx.text.paragraph import Paragraph
 
 # The brief caps the body at five pages excluding references and appendices, so the body runs
 # dense and the supporting detail lives in the appendices.
-BODY_SIZE = Pt(9)
+BODY_SIZE = Pt(8.5)
 TABLE_SIZE = Pt(8)
 INK = RGBColor(0x11, 0x18, 0x27)
 MUTED = RGBColor(0x66, 0x70, 0x85)
@@ -42,7 +42,7 @@ def set_paragraph(paragraph, text, style="Normal", size=BODY_SIZE, italic=False,
     # The template's Normal style uses 1.25 line spacing, which is generous for a report
     # capped at five pages; 1.15 keeps it readable and reclaims roughly a fifth of a page.
     if not style.startswith("Heading"):
-        paragraph.paragraph_format.line_spacing = 1.15
+        paragraph.paragraph_format.line_spacing = 1.10
     if align is not None:
         paragraph.alignment = align
     return paragraph

@@ -17,7 +17,7 @@ ScanShield classifies network flows from the CICIDS2017 dataset as **BENIGN** or
 
 Both proposal criteria (recall ≥ 0.90, FPR ≤ 5%) are met with roughly an order of magnitude of margin, and the false-positive rate holds at **0.051% across 2,021,250 benign flows** from seven capture days never used in training.
 
-**The decisive result is negative.** Padding each probe with 24 bytes drops recall to 0.0004: the model learned that a scan is a short, empty, unanswered connection, and every part of that is the attacker's choice. Adversarial training recovers most of it (mean attack recall 0.26 → 0.88) at a measured cost in false alarms, and per-source aggregation catches scans paced to one probe per 91 s in a 24 h window. A patient enough scanner still wins.
+**The decisive finding was negative, and led to the project's main contribution.** Padding each probe with 24 bytes dropped recall to 0.0004: the model had learned that a scan is a short, empty, unanswered connection, and every part of that is the attacker's choice. Partitioning the 108 features by *who controls them* and training a second classifier on the 23 derived from the target's reply — evidence an attacker cannot forge — produced a model immune to pacing, padding and window reshaping. The two models fail on disjoint attacks, so their union lifts **worst-case recall under attack from 0.0000 to 0.9996** (mean 0.26 → 0.9998), at a measured cost of 2.48% false alarms on unseen days, still well inside the 5% ceiling. A sufficiently patient scanner (slower than one probe per 91 s in a 24 h window) still wins.
 
 A second finding corrected the project's own earlier work: the slow-scan rule proposed in Deliverable 2 (≥ 50 ports **and** ≥ 80% unanswered) **never fires**, because 99.93% of PortScan flows in CICIDS2017 receive a backward packet — scanned hosts answer closed ports with RST. It was replaced with a rule calibrated on benign traffic.
 
@@ -100,6 +100,7 @@ XGBoost's wheel links against `libomp.dylib`, which Apple does not ship. With Ho
 15. **15_slow_scan_simulation**: evaluates per-source aggregation against paced scans under a controlled simulation (real flow vectors and ports; simulated host attribution and timing). Disproves the Deliverable 2 rule and calibrates a replacement on the benign population.
 16. **16_final_model_selection**: calibration, cost-sensitive thresholds, and the clean-vs-hardened deployment decision with its cost quantified.
 17. **17_model_card_and_goals**: generates the model card and the audit of every commitment made across the four deliverables against what was achieved.
+18. **18_invariant_model**: partitions the features by who controls them, trains a classifier on the target-controlled subset alone, and combines it with the hardened model into the ensemble that closes the evasion weakness.
 
 Then `streamlit run dashboard/app.py` for the analyst demo.
 

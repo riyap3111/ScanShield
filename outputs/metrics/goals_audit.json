@@ -1,6 +1,6 @@
 {
   "counts": {
-    "Met": 9,
+    "Met": 10,
     "Partly met": 2,
     "Not met": 1
   },
@@ -79,7 +79,14 @@
       "Deliverable 3",
       "Decide whether to ship the adversarially hardened model",
       "Met",
-      "Decided: Adversarially hardened, with the trade-off quantified",
+      "Decided: Adversarially hardened, with the trade-off quantified; superseded by the ensemble in Section 8",
+      "Section 8"
+    ],
+    [
+      "Deliverable 4",
+      "Repair the evasion weakness found in Deliverable 3",
+      "Met",
+      "Features partitioned by who controls them; an invariant model trained on responder-derived evidence alone; the two models fail on disjoint attacks, so the ensemble lifts worst-case recall under attack from 0.0000 to 0.9996",
       "Section 8"
     ],
     [

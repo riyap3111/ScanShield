@@ -1,0 +1,10 @@
+| model                              | setting                       |   n_features |   recall |   precision |       fpr |       f1 |   pr_auc |     TN |    FP |   FN |          TP |
+|:-----------------------------------|:------------------------------|-------------:|---------:|------------:|----------:|---------:|---------:|-------:|------:|-----:|------------:|
+| Deployed (all features)            | Locked test split             |          108 |   0.999  |       1     | 0         |   0.9995 |   1      |  18437 |     0 |   14 |   1.359e+04 |
+| Adversarially hardened             | Locked test split             |          108 |   0.9997 |       1     | 0         |   0.9999 |   1      |  18437 |     0 |    4 |   1.36e+04  |
+| Invariant (target-controlled only) | Locked test split             |           23 |   0.9996 |       0.995 | 0.003742  |   0.9973 |   0.9979 |  18368 |    69 |    5 |   1.36e+04  |
+| Deployed (all features)            | Unseen days, benign (sampled) |          108 | nan      |     nan     | 0.0006665 | nan      | nan      | 908644 |   606 |  nan | nan         |
+| Adversarially hardened             | Unseen days, benign (sampled) |          108 | nan      |     nan     | 0.007156  | nan      | nan      | 902743 |  6507 |  nan | nan         |
+| Invariant (target-controlled only) | Unseen days, benign (sampled) |           23 | nan      |     nan     | 0.02477   | nan      | nan      | 886726 | 22524 |  nan | nan         |
+| Ensemble (hardened OR invariant)   | Locked test split             |          108 |   0.9999 |       0.995 | 0.003742  |   0.9974 | nan      |  18368 |    69 |    1 |   1.36e+04  |
+| Ensemble (hardened OR invariant)   | Unseen days, benign (sampled) |          108 | nan      |     nan     | 0.02477   | nan      | nan      | 886726 | 22524 |  nan | nan         |

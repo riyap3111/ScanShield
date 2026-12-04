@@ -1,0 +1,317 @@
+{
+  "partition_counts": {
+    "attacker-controlled": 55,
+    "mixed": 30,
+    "target-controlled": 23
+  },
+  "invariant_features": [
+    "Total Backward Packets",
+    "Total Length of Bwd Packets",
+    "Bwd Packet Length Max",
+    "Bwd Packet Length Min",
+    "Bwd Packet Length Mean",
+    "Bwd Packet Length Std",
+    "Bwd PSH Flags",
+    "Bwd URG Flags",
+    "Bwd Header Length",
+    "RST Flag Count",
+    "ACK Flag Count",
+    "ECE Flag Count",
+    "Avg Bwd Segment Size",
+    "Bwd Avg Bytes/Bulk",
+    "Bwd Avg Packets/Bulk",
+    "Bwd Avg Bulk Rate",
+    "Subflow Bwd Packets",
+    "Subflow Bwd Bytes",
+    "Init_Win_bytes_backward",
+    "bytes_per_bwd_packet",
+    "no_response",
+    "rst_present",
+    "bwd_pkt_len_range"
+  ],
+  "operating_curve": [
+    {
+      "invariant_threshold_quantile": 0.5,
+      "threshold": 2.2682301278109662e-05,
+      "ensemble_worst_attack_recall": 1.0,
+      "ensemble_mean_attack_recall": 1.0,
+      "clean_test_recall": 1.0,
+      "clean_test_FP": 9608,
+      "unseen_day_fpr": 0.5442375584272753
+    },
+    {
+      "invariant_threshold_quantile": 0.9,
+      "threshold": 0.0038728625513613224,
+      "ensemble_worst_attack_recall": 0.9997059688326962,
+      "ensemble_mean_attack_recall": 0.9999540576301088,
+      "clean_test_recall": 1.0,
+      "clean_test_FP": 2424,
+      "unseen_day_fpr": 0.15105746494363487
+    },
+    {
+      "invariant_threshold_quantile": 0.99,
+      "threshold": 0.009524316526949406,
+      "ensemble_worst_attack_recall": 0.9997059688326962,
+      "ensemble_mean_attack_recall": 0.9998254189944135,
+      "clean_test_recall": 1.0,
+      "clean_test_FP": 209,
+      "unseen_day_fpr": 0.040182568050591144
+    },
+    {
+      "invariant_threshold_quantile": 0.995,
+      "threshold": 0.012989617884159088,
+      "ensemble_worst_attack_recall": 0.9996324610408703,
+      "ensemble_mean_attack_recall": 0.999770288150544,
+      "clean_test_recall": 0.9999264922081741,
+      "clean_test_FP": 102,
+      "unseen_day_fpr": 0.028248556502612043
+    },
+    {
+      "invariant_threshold_quantile": 0.9975,
+      "threshold": 0.6252436637878418,
+      "ensemble_worst_attack_recall": 0.9996324610408703,
+      "ensemble_mean_attack_recall": 0.999770288150544,
+      "clean_test_recall": 0.9999264922081741,
+      "clean_test_FP": 69,
+      "unseen_day_fpr": 0.024772064888644488
+    },
+    {
+      "invariant_threshold_quantile": 0.999,
+      "threshold": 0.9980667233467102,
+      "ensemble_worst_attack_recall": 0.9868421052631579,
+      "ensemble_mean_attack_recall": 0.995892752131726,
+      "clean_test_recall": 0.9997059688326962,
+      "clean_test_FP": 27,
+      "unseen_day_fpr": 0.008173769590321693
+    },
+    {
+      "invariant_threshold_quantile": 0.9995,
+      "threshold": 0.9980667233467102,
+      "ensemble_worst_attack_recall": 0.9868421052631579,
+      "ensemble_mean_attack_recall": 0.995892752131726,
+      "clean_test_recall": 0.9997059688326962,
+      "clean_test_FP": 27,
+      "unseen_day_fpr": 0.008173769590321693
+    },
+    {
+      "invariant_threshold_quantile": 0.9999,
+      "threshold": 0.9980667233467102,
+      "ensemble_worst_attack_recall": 0.9868421052631579,
+      "ensemble_mean_attack_recall": 0.995892752131726,
+      "clean_test_recall": 0.9997059688326962,
+      "clean_test_FP": 27,
+      "unseen_day_fpr": 0.008173769590321693
+    }
+  ],
+  "recommended_point": {
+    "invariant_threshold_quantile": 0.9975,
+    "threshold": 0.6252436637878418,
+    "ensemble_worst_attack_recall": 0.9996324610408703,
+    "ensemble_mean_attack_recall": 0.999770288150544,
+    "clean_test_recall": 0.9999264922081741,
+    "clean_test_FP": 69.0,
+    "unseen_day_fpr": 0.024772064888644488
+  },
+  "threshold_invariant": 0.6252436637878418,
+  "threshold_full": 0.983918309211731,
+  "mean_recall_under_attack": {
+    "Deployed (all features)": 0.2573232137606586,
+    "Adversarially hardened": 0.8777381652455161,
+    "Invariant (target-controlled only)": 0.7497243457806527,
+    "Ensemble (hardened OR invariant)": 0.999770288150544
+  },
+  "worst_case_recall": {
+    "Deployed (all features)": 0.0,
+    "Adversarially hardened": 0.052558071155542486,
+    "Invariant (target-controlled only)": 0.0,
+    "Ensemble (hardened OR invariant)": 0.9996324610408703
+  },
+  "clean": [
+    {
+      "model": "Deployed (all features)",
+      "setting": "Locked test split",
+      "n_features": 108,
+      "recall": 0.9989708909144369,
+      "precision": 1.0,
+      "fpr": 0.0,
+      "f1": 0.9994851805545341,
+      "pr_auc": 0.9999999945970017,
+      "TN": 18437,
+      "FP": 0,
+      "FN": 14,
+      "TP": 13590
+    },
+    {
+      "model": "Adversarially hardened",
+      "setting": "Locked test split",
+      "n_features": 108,
+      "recall": 0.9997059688326962,
+      "precision": 1.0,
+      "fpr": 0.0,
+      "f1": 0.9998529627995882,
+      "pr_auc": 0.9999999945970018,
+      "TN": 18437,
+      "FP": 0,
+      "FN": 4,
+      "TP": 13600
+    },
+    {
+      "model": "Invariant (target-controlled only)",
+      "setting": "Locked test split",
+      "n_features": 23,
+      "recall": 0.9996324610408703,
+      "precision": 0.9949517120280948,
+      "fpr": 0.003742474372186364,
+      "f1": 0.9972865943091815,
+      "pr_auc": 0.9979219777888847,
+      "TN": 18368,
+      "FP": 69,
+      "FN": 5,
+      "TP": 13599
+    },
+    {
+      "model": "Deployed (all features)",
+      "setting": "Unseen days, benign (sampled)",
+      "n_features": 108,
+      "FP": 606,
+      "TN": 908644,
+      "fpr": 0.000666483365411053,
+      "recall": NaN,
+      "precision": NaN,
+      "f1": NaN,
+      "pr_auc": NaN,
+      "FN": NaN,
+      "TP": NaN
+    },
+    {
+      "model": "Adversarially hardened",
+      "setting": "Unseen days, benign (sampled)",
+      "n_features": 108,
+      "FP": 6507,
+      "TN": 902743,
+      "fpr": 0.007156447621666209,
+      "recall": NaN,
+      "precision": NaN,
+      "f1": NaN,
+      "pr_auc": NaN,
+      "FN": NaN,
+      "TP": NaN
+    },
+    {
+      "model": "Invariant (target-controlled only)",
+      "setting": "Unseen days, benign (sampled)",
+      "n_features": 23,
+      "FP": 22524,
+      "TN": 886726,
+      "fpr": 0.024772064888644488,
+      "recall": NaN,
+      "precision": NaN,
+      "f1": NaN,
+      "pr_auc": NaN,
+      "FN": NaN,
+      "TP": NaN
+    },
+    {
+      "model": "Ensemble (hardened OR invariant)",
+      "setting": "Locked test split",
+      "n_features": 108,
+      "recall": 0.9999264922081741,
+      "precision": 0.9949531889994149,
+      "fpr": 0.003742474372186364,
+      "f1": 0.9974336412963778,
+      "pr_auc": NaN,
+      "TN": 18368,
+      "FP": 69,
+      "FN": 1,
+      "TP": 13603
+    },
+    {
+      "model": "Ensemble (hardened OR invariant)",
+      "setting": "Unseen days, benign (sampled)",
+      "n_features": 108,
+      "FP": 22524,
+      "TN": 886726,
+      "fpr": 0.024772064888644488,
+      "recall": NaN,
+      "precision": NaN,
+      "f1": NaN,
+      "pr_auc": NaN,
+      "FN": NaN,
+      "TP": NaN
+    }
+  ],
+  "attacks": [
+    {
+      "attack": "A0 No attack (clean scan flows)",
+      "realisation": "Reference: the scan flows exactly as captured",
+      "Deployed (all features)": 0.9989708909144369,
+      "Adversarially hardened": 0.9997059688326962,
+      "Invariant (target-controlled only)": 0.9996324610408703,
+      "Ensemble (hardened OR invariant)": 0.9999264922081741
+    },
+    {
+      "attack": "A1 Timing evasion, 10x slower",
+      "realisation": "nmap -T2: probes spaced out by an order of magnitude",
+      "Deployed (all features)": 0.980005880623346,
+      "Adversarially hardened": 0.9994119376653925,
+      "Invariant (target-controlled only)": 0.9996324610408703,
+      "Ensemble (hardened OR invariant)": 0.9999264922081741
+    },
+    {
+      "attack": "A1 Timing evasion, 100x slower",
+      "realisation": "nmap -T1: roughly one probe per several seconds",
+      "Deployed (all features)": 0.06850926198177007,
+      "Adversarially hardened": 0.9766245221993531,
+      "Invariant (target-controlled only)": 0.9996324610408703,
+      "Ensemble (hardened OR invariant)": 0.9996324610408703
+    },
+    {
+      "attack": "A1 Timing evasion, 1000x slower",
+      "realisation": "nmap -T0: a scan paced over hours",
+      "Deployed (all features)": 0.003969420758600412,
+      "Adversarially hardened": 0.052558071155542486,
+      "Invariant (target-controlled only)": 0.9996324610408703,
+      "Ensemble (hardened OR invariant)": 0.9996324610408703
+    },
+    {
+      "attack": "A2 Payload padding, 24 bytes",
+      "realisation": "nmap --data-length 24: probes stop looking empty",
+      "Deployed (all features)": 0.0004410467509556013,
+      "Adversarially hardened": 0.9999264922081741,
+      "Invariant (target-controlled only)": 0.9996324610408703,
+      "Ensemble (hardened OR invariant)": 0.9999264922081741
+    },
+    {
+      "attack": "A2 Payload padding, 64 bytes",
+      "realisation": "nmap --data-length 64: probes look like small requests",
+      "Deployed (all features)": 0.0,
+      "Adversarially hardened": 0.9945604234048809,
+      "Invariant (target-controlled only)": 0.9996324610408703,
+      "Ensemble (hardened OR invariant)": 0.9996324610408703
+    },
+    {
+      "attack": "A3 TCP window reshaping",
+      "realisation": "Scanner sets an everyday initial window instead of 1024",
+      "Deployed (all features)": 0.9963246104087033,
+      "Adversarially hardened": 0.9993384298735666,
+      "Invariant (target-controlled only)": 0.9996324610408703,
+      "Ensemble (hardened OR invariant)": 0.9997794766245222
+    },
+    {
+      "attack": "A4 Handshake mimicry (connect scan)",
+      "realisation": "nmap -sT: the connection is completed so a reply exists",
+      "Deployed (all features)": 0.00933548956189356,
+      "Adversarially hardened": 0.9999264922081741,
+      "Invariant (target-controlled only)": 0.0,
+      "Ensemble (hardened OR invariant)": 0.9999264922081741
+    },
+    {
+      "attack": "A5 Combined (A1 100x + A2 + A3 + A4)",
+      "realisation": "All four levers used together: the strongest attack tested",
+      "Deployed (all features)": 0.0,
+      "Adversarially hardened": 0.9995589532490444,
+      "Invariant (target-controlled only)": 0.0,
+      "Ensemble (hardened OR invariant)": 0.9997059688326962
+    }
+  ]
+}

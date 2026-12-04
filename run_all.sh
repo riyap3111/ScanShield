@@ -4,8 +4,8 @@
 #   01-06  Deliverable 2: audit, cleaning, EDA, feature sets and splits, baselines, summary
 #   07-14  Deliverable 3: feature engineering, model tuning, evaluation and error analysis,
 #          generalization, adversarial evasion and defense, responsible AI, monitoring
-#   15-17  Deliverable 4: slow-scan simulation, final model selection, model card and the
-#          audit of commitments against outcomes
+#   15-18  Deliverable 4: slow-scan simulation, final model selection, the invariant
+#          model and ensemble, the model card and the audit of commitments
 #
 # Steps 10 and 13 also read the other CICIDS2017 day files from ~/Desktop/CICIDS_dataset
 # (see data/README.md). They skip themselves with a message if those files are absent.
@@ -18,7 +18,7 @@ start=$(date +%s)
 
 D2="01_load_and_audit 02_clean 03_eda 04_features_and_split 05_baselines"
 D3="07_feature_engineering 08_train_models 09_evaluate 10_generalization 11_adversarial 12_responsible_ai 13_monitoring"
-D4="15_slow_scan_simulation 16_final_model_selection 17_model_card_and_goals"
+D4="15_slow_scan_simulation 16_final_model_selection 18_invariant_model 17_model_card_and_goals"
 
 for s in $D2; do
   echo "=== $s ==="

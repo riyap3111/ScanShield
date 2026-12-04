@@ -38,6 +38,16 @@ def main():
     test = comp[(comp.split == "test (locked)") & (comp.model == best)].iloc[0]
     gen, adv = j("generalization"), j("adversarial")
     fin, slow = j("final_model"), j("slow_scan_simulation")
+    invj = j("invariant_model")
+    ens = "Ensemble (hardened OR invariant)"
+    ens_worst = invj.get("worst_case_recall", {}).get(ens, float("nan"))
+    ens_mean = invj.get("mean_recall_under_attack", {}).get(ens, float("nan"))
+    inv_res = t("invariant_model_results")
+    ens_ext = float("nan")
+    if inv_res is not None:
+        m = inv_res[(inv_res.model == ens) & (inv_res.setting.str.startswith("Unseen"))]
+        if len(m):
+            ens_ext = float(m.iloc[0].fpr)
     fs = j("feature_sets_v2")
     svc = t("subgroup_service")
     rec = svc[(svc.flows >= 50) & (svc.scan_flows >= 50)]
@@ -47,7 +57,10 @@ def main():
     card = [
         ("Intended use",
          "Detect TCP port-scan reconnaissance in CICFlowMeter bidirectional flow records and "
-         "rank the resulting alerts for a human SOC analyst. Decision support only."),
+         "rank the resulting alerts for a human SOC analyst. Decision support only. The "
+         "recommended configuration is the two-member ensemble: an adversarially hardened "
+         "classifier over all features, run alongside an invariant classifier trained only on "
+         "features derived from the responder's packets, alerting if either fires."),
         ("Out-of-scope use",
          "Automated blocking, rate-limiting or any enforcement without human review; detection "
          "of intrusion classes other than port scanning (the model is highly specific and will "
@@ -64,12 +77,15 @@ def main():
          f"({gen.get('external_benign_flows', 0):,} benign flows across "
          f"{len(day) if day is not None else 0} days and 13 attack types never trained on)."),
         ("Metrics",
-         f"Locked test split: recall {test.recall:.5f}, precision {test.precision:.5f}, "
-         f"F1 {test.f1:.5f}, PR-AUC {test.pr_auc:.6f}, false-positive rate {test.fpr:.4%} "
-         f"({int(test.FP)} false alarms, {int(test.FN)} missed scans). Unseen days: "
-         f"false-positive rate {gen.get('external_benign_fpr', float('nan')):.4%}."),
+         f"Single model on the locked test split: recall {test.recall:.5f}, precision "
+         f"{test.precision:.5f}, F1 {test.f1:.5f}, PR-AUC {test.pr_auc:.6f}, false-positive "
+         f"rate {test.fpr:.4%}. Unseen days: {gen.get('external_benign_fpr', float('nan')):.4%}. "
+         f"Recommended ensemble: worst-case recall {ens_worst:.4f} across the eight evasion "
+         f"attacks (mean {ens_mean:.4f}) at a {ens_ext:.4%} false-positive rate on unseen "
+         f"days."),
         ("Limitations",
-         "Evasion is the dominant limitation: shaping probe payload, handshake or pacing "
+         "Evasion of a single classifier is severe and is the reason the ensemble is "
+         "recommended: shaping probe payload, handshake or pacing "
          f"reduces mean recall to {adv.get('baseline', [{}])[0].get('recall_under_attack', float('nan')):.4f} "
          "on clean flows but far lower under attack, and a scan paced beyond roughly one probe "
          "per 91 seconds escapes even per-source aggregation inside a 24-hour window. The data "
@@ -127,7 +143,12 @@ def main():
          f"Brier score {min(fin.get('brier', {}).values()) if fin.get('brier') else float('nan'):.6f}; "
          f"operating point re-derived across six cost ratios", "Section 5"),
         ("Deliverable 3", "Decide whether to ship the adversarially hardened model", "Met",
-         f"Decided: {fin.get('recommended_variant', 'n/a')}, with the trade-off quantified",
+         f"Decided: {fin.get('recommended_variant', 'n/a')}, with the trade-off quantified; "
+         f"superseded by the ensemble in Section 8", "Section 8"),
+        ("Deliverable 4", "Repair the evasion weakness found in Deliverable 3", "Met",
+         f"Features partitioned by who controls them; an invariant model trained on "
+         f"responder-derived evidence alone; the two models fail on disjoint attacks, so the "
+         f"ensemble lifts worst-case recall under attack from 0.0000 to {ens_worst:.4f}",
          "Section 8"),
         ("Deliverable 3", "Extend the test suite and pin the environment", "Met",
          "Unit tests across allowlist, slow-scan, feature engineering and evasion transforms; "
