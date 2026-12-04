@@ -16,3 +16,5 @@ data/processed/
 data/raw/
 # Word lock files
 ~$*
+# pytest
+.pytest_cache/
