@@ -4,36 +4,38 @@
 
 ScanShield classifies network flows from the CICIDS2017 dataset as **BENIGN** or **PortScan**. It is a detection model, not a live monitoring or blocking system. The main metrics are **recall on scans (target ≥ 0.90)** and **false-positive rate on benign traffic (target ≤ 5%)**.
 
-## Status (Deliverable 2: Interim Progress Report)
+**Full results:** [`RESULTS_DELIVERABLE3.md`](RESULTS_DELIVERABLE3.md) (generated from `outputs/`), and the final report under `reports/Deliverable4_Final/`.
 
-| Stage | Status | Evidence |
-|---|---|---|
-| Data acquisition and audit | ✅ Done | `src/01_load_and_audit.py`, `outputs/tables/data_quality_*.csv`, `data_dictionary.csv` |
-| Cleaning (8 logged steps) | ✅ Done | `src/02_clean.py`, `outputs/tables/cleaning_log.csv` |
-| EDA | ✅ Done | `src/03_eda.py`, `outputs/figures/fig1–fig5` |
-| Feature selection and splits | ✅ Done | `src/04_features_and_split.py`, `feature_selection_log.csv`, `split_summary.csv` |
-| Baselines (majority, rule, logistic regression, decision tree) | ✅ Done | `src/05_baselines.py`, `baseline_results.csv`, `fig6–fig9` |
-| Random Forest / XGBoost, tuning | ⏳ Next (Status Report) | |
-| Dashboard | ⏳ Planned | |
+### Final results (locked test split, scored once; XGBoost selected on validation)
 
-**Full results:** see [`RESULTS_SUMMARY.md`](RESULTS_SUMMARY.md).
+| Model | Recall | FPR | F1 | PR-AUC | FP / FN |
+|---|---|---|---|---|---|
+| Logistic regression (baseline) | 0.99897 | 0.005% | 0.99945 | 0.99997 | 1 / 14 |
+| Random Forest | 0.99860 | 0.000% | 0.99930 | 1.00000 | 0 / 19 |
+| Gradient Boosting | 0.99838 | 0.000% | 0.99919 | 1.00000 | 0 / 22 |
+| **XGBoost** (selected) | **0.99897** | **0.000%** | **0.99949** | **1.00000** | **0 / 14** |
 
-### Headline numbers (validation set; the test set is still locked)
+Both proposal criteria (recall ≥ 0.90, FPR ≤ 5%) are met with roughly an order of magnitude of margin, and the false-positive rate holds at **0.051% across 2,021,250 benign flows** from seven capture days never used in training.
 
-| Model | Features | Recall | False-positive rate | FPR on Monday benign (another day) |
-|---|---|---|---|---|
-| Majority class | n/a | 0.000 | 0.00% | 0.00% |
-| Rule: duration ≤ 500 µs, 1 forward packet, ≤ 2 bytes payload | 3 | 0.984 | 3.49% | 5.84% ❌ |
-| Logistic regression, **all features** (no port) | 79 | 0.998 | 0.03% | 0.13% |
-| Logistic regression, reduced set (no port) | 43 | 0.998 | 0.09% | 0.12% |
-| Decision tree, depth 4, all features | 79 | 0.998 | 0.22% | 0.73% |
+**The decisive result is negative.** Padding each probe with 24 bytes drops recall to 0.0004: the model learned that a scan is a short, empty, unanswered connection, and every part of that is the attacker's choice. Adversarial training recovers most of it (mean attack recall 0.26 → 0.88) at a measured cost in false alarms, and per-source aggregation catches scans paced to one probe per 91 s in a 24 h window. A patient enough scanner still wins.
 
-The models use **all original columns**. A reduced, de-correlated set is kept only as a comparison. On validation it nearly triples the false alarms (6 → 17); on Monday's traffic and on the time-ordered split the two sets perform about the same.
+A second finding corrected the project's own earlier work: the slow-scan rule proposed in Deliverable 2 (≥ 50 ports **and** ≥ 80% unanswered) **never fires**, because 99.93% of PortScan flows in CICIDS2017 receive a backward packet — scanned hosts answer closed ports with RST. It was replaced with a rule calibrated on benign traffic.
 
 ### Deployment controls from the risk review
-- **Known-tester allowlist** (`src/allowlist.py`, `config/known_scanners.csv`): suppresses alerts from registered internal scanners (e.g. Nessus, Nmap inventory) only for their approved source, ports and time window, and keeps suppressed alerts for audit.
-- **Slow-scan features** (`src/slow_scan.py`): counts distinct ports and hosts per source, plus the failed-connection ratio, over 5 min, 1 h and 24 h windows to catch scans paced over hours.
-- Both need Source IP and Timestamp, which this CSV release lacks. They are unit-tested (`python tests/test_allowlist.py`, `python tests/test_slow_scan.py`) and will be evaluated on CIC's GeneratedLabelledFlows release.
+- **Known-tester allowlist** (`src/allowlist.py`, `config/known_scanners.csv`): suppresses alerts from registered internal scanners only for their approved source, ports and time window, and keeps suppressed alerts for audit. Unit-tested; **not evaluated on real data**, because this release carries no Source IP column.
+- **Per-source aggregation** (`src/slow_scan.py`): counts distinct ports and hosts per source over long windows to catch scans paced over hours. Evaluated in `src/15_slow_scan_simulation.py` under a controlled simulation with real flow vectors and simulated host attribution.
+- The IP-bearing CIC release that both controls need is gated behind a consent form and its mirror fails TLS verification, so it could not be obtained. This is recorded as an unmet commitment in the final report's Appendix D.
+
+## Deliverables
+
+| | Report | Build command |
+|---|---|---|
+| D1 | `Project_Proposal_Group-2.docx` | — |
+| D2 | `reports/Deliverable2_Interim/` | — |
+| D3 | `reports/Deliverable3_Status/` | `python reports/build_deliverable3.py` |
+| D4 | `reports/Deliverable4_Final/` | `python reports/build_deliverable4.py` |
+
+Both report builders read `outputs/` directly, so no number in either document is typed by hand.
 
 ## Repository layout
 
@@ -46,7 +48,8 @@ tests/                    unit tests for the allowlist and slow-scan modules
 outputs/figures/          PNG figures (300 dpi), fig1–fig17
 outputs/tables/           every table as CSV + Markdown
 outputs/metrics/          JSON metrics
-reports/                  submitted deliverables, slides, and build_deliverable3.py
+reports/                  submitted deliverables, slides, and the report builders
+dashboard/app.py          Streamlit analyst dashboard: ranked, explained alerts
 RESULTS_SUMMARY.md        auto-generated summary, Deliverable 2
 RESULTS_DELIVERABLE3.md   auto-generated summary, Deliverable 3
 run_all.sh                reproduces everything from raw data
@@ -91,6 +94,14 @@ XGBoost's wheel links against `libomp.dylib`, which Apple does not ship. With Ho
 12. **12_responsible_ai**: unequal-performance review across service group, flow size, capture period and capture day; permutation importance and SHAP; privacy and governance table.
 13. **13_monitoring**: PSI drift baselines, alert-volume baselines, monitoring plan, response workflow and alert logging schema.
 14. **14_write_summary_d3**: writes `RESULTS_DELIVERABLE3.md` from the saved outputs.
+
+### Deliverable 4 (Final Report)
+
+15. **15_slow_scan_simulation**: evaluates per-source aggregation against paced scans under a controlled simulation (real flow vectors and ports; simulated host attribution and timing). Disproves the Deliverable 2 rule and calibrates a replacement on the benign population.
+16. **16_final_model_selection**: calibration, cost-sensitive thresholds, and the clean-vs-hardened deployment decision with its cost quantified.
+17. **17_model_card_and_goals**: generates the model card and the audit of every commitment made across the four deliverables against what was achieved.
+
+Then `streamlit run dashboard/app.py` for the analyst demo.
 
 The Status Report itself is built from those same outputs by `python reports/build_deliverable3.py`, so no number in the document is typed by hand.
 

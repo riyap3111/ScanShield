@@ -1,0 +1,8 @@
+| variant                | setting                              |       flows |   threshold |          TN |   FP |   FN |          TP |   recall |   precision |         fpr |       f1 |
+|:-----------------------|:-------------------------------------|------------:|------------:|------------:|-----:|-----:|------------:|---------:|------------:|------------:|---------:|
+| As trained             | Locked test split                    |   3.204e+04 |      0.9839 |   1.844e+04 |    0 |   14 |   1.359e+04 |   0.999  |           1 |   0         |   0.9995 |
+| Adversarially hardened | Locked test split                    |   3.204e+04 |      0.9975 |   1.844e+04 |    0 |   30 |   1.357e+04 |   0.9978 |           1 |   0         |   0.9989 |
+| As trained             | Unseen days, benign (sampled)        |   9.092e+05 |      0.9839 |   9.086e+05 |  606 |  nan | nan         | nan      |         nan |   0.0006665 | nan      |
+| Adversarially hardened | Unseen days, benign (sampled)        |   9.092e+05 |      0.9975 |   9.052e+05 | 4042 |  nan | nan         | nan      |         nan |   0.004445  | nan      |
+| As trained             | Mean recall across 8 evasion attacks | nan         |      0.9839 | nan         |  nan |  nan | nan         |   0.2573 |         nan | nan         | nan      |
+| Adversarially hardened | Mean recall across 8 evasion attacks | nan         |      0.9839 | nan         |  nan |  nan | nan         |   0.8777 |         nan | nan         | nan      |

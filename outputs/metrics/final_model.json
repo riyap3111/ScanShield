@@ -1,0 +1,152 @@
+{
+  "model": "XGBoost",
+  "threshold": 0.983918309211731,
+  "recommended_variant": "Adversarially hardened",
+  "rationale": "mean recall across the eight evasion attacks rises from 0.2573 to 0.8777, a factor of 3.4. That robustness is bought, not free. On clean traffic the count of missed scans on the locked test split rises from 14 to 30, and on unseen days false alarms go from 606 to 4,042 in 909,250 benign flows (0.0666% to 0.4445%, a factor of 6.7). Both remain an order of magnitude inside the 5% ceiling, and an attacker who shapes traffic is a more likely adversary than one who does not, so the trade is judged worth making - but it is a trade, and it is recorded here as one rather than presented as an improvement in every respect",
+  "brier": {
+    "Adversarially hardened": 2.2946078340373695e-05,
+    "As trained": 3.073325548314527e-05
+  },
+  "cost_sensitive": [
+    {
+      "cost_of_missed_scan_vs_false_alarm": "1:1",
+      "optimal_threshold": 0.983918309211731,
+      "recall": 0.9989708909144369,
+      "fpr": 0.0,
+      "false_alarms": 0,
+      "missed_scans": 14,
+      "total_cost": 14
+    },
+    {
+      "cost_of_missed_scan_vs_false_alarm": "5:1",
+      "optimal_threshold": 0.007551060056543893,
+      "recall": 1.0,
+      "fpr": 0.0021153116016705536,
+      "false_alarms": 39,
+      "missed_scans": 0,
+      "total_cost": 39
+    },
+    {
+      "cost_of_missed_scan_vs_false_alarm": "10:1",
+      "optimal_threshold": 0.007551060056543893,
+      "recall": 1.0,
+      "fpr": 0.0021153116016705536,
+      "false_alarms": 39,
+      "missed_scans": 0,
+      "total_cost": 39
+    },
+    {
+      "cost_of_missed_scan_vs_false_alarm": "25:1",
+      "optimal_threshold": 0.007551060056543893,
+      "recall": 1.0,
+      "fpr": 0.0021153116016705536,
+      "false_alarms": 39,
+      "missed_scans": 0,
+      "total_cost": 39
+    },
+    {
+      "cost_of_missed_scan_vs_false_alarm": "50:1",
+      "optimal_threshold": 0.007551060056543893,
+      "recall": 1.0,
+      "fpr": 0.0021153116016705536,
+      "false_alarms": 39,
+      "missed_scans": 0,
+      "total_cost": 39
+    },
+    {
+      "cost_of_missed_scan_vs_false_alarm": "100:1",
+      "optimal_threshold": 0.007551060056543893,
+      "recall": 1.0,
+      "fpr": 0.0021153116016705536,
+      "false_alarms": 39,
+      "missed_scans": 0,
+      "total_cost": 39
+    }
+  ],
+  "decision_table": [
+    {
+      "variant": "As trained",
+      "setting": "Locked test split",
+      "flows": 32041.0,
+      "threshold": 0.983918309211731,
+      "TN": 18437.0,
+      "FP": 0.0,
+      "FN": 14.0,
+      "TP": 13590.0,
+      "recall": 0.9989708909144369,
+      "precision": 1.0,
+      "fpr": 0.0,
+      "f1": 0.9994851805545341
+    },
+    {
+      "variant": "Adversarially hardened",
+      "setting": "Locked test split",
+      "flows": 32041.0,
+      "threshold": 0.9974799752235413,
+      "TN": 18437.0,
+      "FP": 0.0,
+      "FN": 30.0,
+      "TP": 13574.0,
+      "recall": 0.997794766245222,
+      "precision": 1.0,
+      "fpr": 0.0,
+      "f1": 0.9988961660166311
+    },
+    {
+      "variant": "As trained",
+      "setting": "Unseen days, benign (sampled)",
+      "flows": 909250.0,
+      "threshold": 0.983918309211731,
+      "TN": 908644.0,
+      "FP": 606.0,
+      "FN": NaN,
+      "TP": NaN,
+      "recall": NaN,
+      "precision": NaN,
+      "fpr": 0.000666483365411053,
+      "f1": NaN
+    },
+    {
+      "variant": "Adversarially hardened",
+      "setting": "Unseen days, benign (sampled)",
+      "flows": 909250.0,
+      "threshold": 0.9974799752235413,
+      "TN": 905208.0,
+      "FP": 4042.0,
+      "FN": NaN,
+      "TP": NaN,
+      "recall": NaN,
+      "precision": NaN,
+      "fpr": 0.004445422051141051,
+      "f1": NaN
+    },
+    {
+      "variant": "As trained",
+      "setting": "Mean recall across 8 evasion attacks",
+      "flows": NaN,
+      "threshold": 0.983918309211731,
+      "TN": NaN,
+      "FP": NaN,
+      "FN": NaN,
+      "TP": NaN,
+      "recall": 0.2573232137606586,
+      "precision": NaN,
+      "fpr": NaN,
+      "f1": NaN
+    },
+    {
+      "variant": "Adversarially hardened",
+      "setting": "Mean recall across 8 evasion attacks",
+      "flows": NaN,
+      "threshold": 0.983918309211731,
+      "TN": NaN,
+      "FP": NaN,
+      "FN": NaN,
+      "TP": NaN,
+      "recall": 0.8777473537194942,
+      "precision": NaN,
+      "fpr": NaN,
+      "f1": NaN
+    }
+  ]
+}

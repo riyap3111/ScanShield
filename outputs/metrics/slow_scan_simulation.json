@@ -1,0 +1,103 @@
+{
+  "benign_hosts": 400,
+  "benign_flows": 120000,
+  "period_hours": 24,
+  "d2_rule": {
+    "min_distinct_ports_24h": 50,
+    "min_failed_ratio": 0.8
+  },
+  "calibrated_rule": {
+    "min_distinct_ports_24h": 950,
+    "min_ports_per_host": 155.0,
+    "fitted_on": "benign 99.9% quantile"
+  },
+  "per_flow_model": "XGBoost",
+  "threshold": 0.983918309211731,
+  "benign_sources_with_flow_alert": 0,
+  "benign_p999_distinct_ports": 908.1100000000062,
+  "benign_p999_ports_per_host": 151.35166666666768,
+  "max_detectable_interval_24h_s": 90.94736842105263,
+  "max_detectable_interval_7d_s": 636.6315789473684,
+  "results": [
+    {
+      "probe_interval_s": 1,
+      "probes_in_24h": 13604,
+      "stage1_flow_recall": 0.9989708909144369,
+      "stage1_flows_detected": 13590,
+      "d2_rule_detected": false,
+      "stage2_source_detected": true,
+      "minutes_to_detection": 15.816666666666666,
+      "probes_before_detection": 950.0,
+      "scanner_distinct_ports": 13604,
+      "scanner_ports_per_host": 13604.0,
+      "scanner_failed_ratio": 0.00036753895912966777,
+      "benign_sources": 400,
+      "stage2_false_positive_sources": 1,
+      "stage2_source_fpr": 0.0025
+    },
+    {
+      "probe_interval_s": 10,
+      "probes_in_24h": 8640,
+      "stage1_flow_recall": 0.9862268518518519,
+      "stage1_flows_detected": 8521,
+      "d2_rule_detected": false,
+      "stage2_source_detected": true,
+      "minutes_to_detection": 158.16666666666666,
+      "probes_before_detection": 950.0,
+      "scanner_distinct_ports": 8640,
+      "scanner_ports_per_host": 8640.0,
+      "scanner_failed_ratio": 0.000462962962962963,
+      "benign_sources": 400,
+      "stage2_false_positive_sources": 1,
+      "stage2_source_fpr": 0.0025
+    },
+    {
+      "probe_interval_s": 60,
+      "probes_in_24h": 1440,
+      "stage1_flow_recall": 0.4930555555555556,
+      "stage1_flows_detected": 710,
+      "d2_rule_detected": false,
+      "stage2_source_detected": true,
+      "minutes_to_detection": 949.0,
+      "probes_before_detection": 950.0,
+      "scanner_distinct_ports": 1440,
+      "scanner_ports_per_host": 1440.0,
+      "scanner_failed_ratio": 0.0006944444444444445,
+      "benign_sources": 400,
+      "stage2_false_positive_sources": 1,
+      "stage2_source_fpr": 0.0025
+    },
+    {
+      "probe_interval_s": 300,
+      "probes_in_24h": 288,
+      "stage1_flow_recall": 0.04513888888888889,
+      "stage1_flows_detected": 13,
+      "d2_rule_detected": false,
+      "stage2_source_detected": false,
+      "minutes_to_detection": NaN,
+      "probes_before_detection": NaN,
+      "scanner_distinct_ports": 288,
+      "scanner_ports_per_host": 288.0,
+      "scanner_failed_ratio": 0.0,
+      "benign_sources": 400,
+      "stage2_false_positive_sources": 1,
+      "stage2_source_fpr": 0.0025
+    },
+    {
+      "probe_interval_s": 600,
+      "probes_in_24h": 144,
+      "stage1_flow_recall": 0.006944444444444444,
+      "stage1_flows_detected": 1,
+      "d2_rule_detected": false,
+      "stage2_source_detected": false,
+      "minutes_to_detection": NaN,
+      "probes_before_detection": NaN,
+      "scanner_distinct_ports": 144,
+      "scanner_ports_per_host": 144.0,
+      "scanner_failed_ratio": 0.0,
+      "benign_sources": 400,
+      "stage2_false_positive_sources": 1,
+      "stage2_source_fpr": 0.0025
+    }
+  ]
+}

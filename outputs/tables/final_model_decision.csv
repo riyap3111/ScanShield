@@ -1,0 +1,7 @@
+variant,setting,flows,threshold,TN,FP,FN,TP,recall,precision,fpr,f1
+As trained,Locked test split,32041.0,0.983918309211731,18437.0,0.0,14.0,13590.0,0.9989708909144369,1.0,0.0,0.9994851805545341
+Adversarially hardened,Locked test split,32041.0,0.9974799752235413,18437.0,0.0,30.0,13574.0,0.997794766245222,1.0,0.0,0.9988961660166311
+As trained,"Unseen days, benign (sampled)",909250.0,0.983918309211731,908644.0,606.0,,,,,0.000666483365411053,
+Adversarially hardened,"Unseen days, benign (sampled)",909250.0,0.9974799752235413,905208.0,4042.0,,,,,0.004445422051141051,
+As trained,Mean recall across 8 evasion attacks,,0.983918309211731,,,,,0.2573232137606586,,,
+Adversarially hardened,Mean recall across 8 evasion attacks,,0.983918309211731,,,,,0.8777473537194942,,,

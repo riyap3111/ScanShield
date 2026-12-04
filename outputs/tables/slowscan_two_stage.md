@@ -1,0 +1,4 @@
+| stage                     | what_it_sees                                             | detects_fast_scan            | detects_slow_scan              | false_positives                                               |
+|:--------------------------|:---------------------------------------------------------|:-----------------------------|:-------------------------------|:--------------------------------------------------------------|
+| 1. Per-flow classifier    | one flow at a time                                       | 0.9990 recall at 1 s spacing | 0.0069 recall at 600 s spacing | 0 of 400 benign sources produce at least one flow-level alert |
+| 2. Per-source aggregation | distinct ports and unanswered share per source over 24 h | yes, after 16 min            | no, after nan min              | 1 of 400 benign sources at worst                              |

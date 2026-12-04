@@ -187,3 +187,11 @@ def page_break(doc):
     p = doc.add_paragraph()
     p.add_run().add_break(WD_BREAK.PAGE)
     return p
+
+
+def paragraph_after_table(table, text="", **kw):
+    """An empty paragraph directly after a table, used as an anchor for following content."""
+    new_p = OxmlElement("w:p")
+    table._element.addnext(new_p)
+    para = Paragraph(new_p, table._parent)
+    return set_paragraph(para, text, space_after=Pt(0) if not text else Pt(4), **kw)

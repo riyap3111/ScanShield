@@ -189,8 +189,9 @@ def main():
          "automation": "Automatic"},
         {"step": 4, "stage": "Correlate",
          "action": "Alerts are grouped per source host over 5 min, 1 h and 24 h windows; a "
-                   "source crossing 50 distinct ports with over 80% unanswered is escalated "
-                   "even if each flow scored low",
+                   "source whose distinct-port count and ports-per-host ratio exceed the "
+                   "thresholds calibrated on benign traffic is escalated even if every "
+                   "individual flow scored low",
          "automation": "Automatic (src/slow_scan.py)"},
         {"step": 5, "stage": "Human review",
          "action": "An analyst confirms or rejects. No automatic blocking at any tier: a false "

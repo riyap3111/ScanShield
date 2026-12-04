@@ -1,0 +1,6 @@
+probe_interval_s,probes_in_24h,stage1_flow_recall,stage1_flows_detected,d2_rule_detected,stage2_source_detected,minutes_to_detection,probes_before_detection,scanner_distinct_ports,scanner_ports_per_host,scanner_failed_ratio,benign_sources,stage2_false_positive_sources,stage2_source_fpr
+1,13604,0.9989708909144369,13590,False,True,15.816666666666666,950.0,13604,13604.0,0.00036753895912966777,400,1,0.0025
+10,8640,0.9862268518518519,8521,False,True,158.16666666666666,950.0,8640,8640.0,0.000462962962962963,400,1,0.0025
+60,1440,0.4930555555555556,710,False,True,949.0,950.0,1440,1440.0,0.0006944444444444445,400,1,0.0025
+300,288,0.04513888888888889,13,False,False,,,288,288.0,0.0,400,1,0.0025
+600,144,0.006944444444444444,1,False,False,,,144,144.0,0.0,400,1,0.0025
