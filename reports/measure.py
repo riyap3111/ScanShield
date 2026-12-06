@@ -29,12 +29,21 @@ def estimate(path):
             if r.font.size:
                 size = r.font.size.pt
                 break
+        else:
+            # No sized run: an empty paragraph's height is its paragraph mark's size.
+            sz = p._p.find(qn("w:pPr") + "/" + qn("w:rPr") + "/" + qn("w:sz"))
+            if sz is not None:
+                size = int(sz.get(qn("w:val"))) / 2
         if p.style.name.startswith("Heading"):
             size = 14
         cpl = max(10, int(tw * 72 / (size * 0.47)))
         lines = max(1, math.ceil(len(p.text) / cpl)) if p.text.strip() else 1
         after = p.paragraph_format.space_after.pt if p.paragraph_format.space_after else 4
-        return lines * size * 1.18 + after + (8 if p.style.name.startswith("Heading") else 0)
+        pf, sf = p.paragraph_format, p.style.paragraph_format
+        before = (pf.space_before or sf.space_before)
+        before = before.pt if before else 0
+        spacing = p.paragraph_format.line_spacing or 1.18
+        return lines * size * spacing + after + before
 
     def table_pts(tb):
         total = 0
