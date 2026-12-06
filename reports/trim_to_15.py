@@ -96,7 +96,7 @@ PROSE = {
  116: 'Robustness, the binding limit. A single classifier is defeated by shaping the attacker controls outright. The ensemble fixes that but costs about thirty-seven times more false alarms, and a scan paced beyond one probe per 91 seconds still escapes everything inside a 24-hour window. Both deployment controls we designed - the allowlist and per-source aggregation - could not be tested on real data, because the public release has no source IP or timestamp and the IP-bearing distribution is behind a consent form whose mirror failed certificate checks.',
  117: 'Next, in order. Get the IP-bearing release and replace the simulation with a measurement, which also unlocks the allowlist and time-based splits. Make the per-source window tunable and cost out a seven-day one, since that is the lever that moves the residual risk. Close the recall gap on file-sharing ports, validate on a modern capture, and profile the single unseen day that produced almost all our external false alarms.',
  118: None,
- 120: 'The question was whether flow records alone can catch port scans reliably without burying analysts in false alarms. The answer is yes - but only if the features are chosen for who controls them, not for how well they separate the training data. The evidence: 99.9% of scans caught with 0 false alarms on a test set scored once, 0.051% false alarms across 2,021,250 unseen benign flows, and four very different model families agreeing to within a handful of flows. Both proposal targets were beaten by about an order of magnitude, and 10 of 13 commitments were met in full.',
+ 120: 'The question was whether flow records alone can catch port scans reliably without burying analysts in false alarms. The answer is yes - but only if the features are chosen for who controls them, not for how well they separate the training data. The evidence: 99.9% of scans caught with 0 false alarms on a test set scored once, 0.051% false alarms across 2,021,250 unseen benign flows, and four very different model families agreeing to within a handful of flows. Both proposal targets were beaten by about an order of magnitude, and 12 of 13 commitments were met in full.',
  121: None,
  122: 'The second half had to be earned, because our first attempt failed it: 24 bytes of padding reduced detection to 0.0004. The headline accuracy had been measuring the dataset, not the detector. Fixing the cause rather than the symptom - partitioning features by who controls them - produced the ensemble, which holds worst-case recall at 0.9996 against every attack we could build. Two other findings came the same way: a rule we had carried for two deliverables never fires, and one of our own attacks gave the attacker a power they do not have.',
  123: 'What decision-makers should do. Deploy the ensemble as a ranked queue for analysts, with human review at every tier and no automatic blocking. Pick the threshold from the supplied operating curve according to how many alerts your analysts can handle. Pair it with per-source aggregation and choose the window deliberately: 24 hours catches a probe every 91 seconds, seven days every 637. This is a 2017 lab capture and the per-source stage was simulated, so the ensemble is robust against every attack we could construct - not against every attack.',
@@ -104,6 +104,7 @@ PROSE = {
  146: "Work was divided by pipeline stage across all four deliverables: Riya owned the data, generalization and deployment-facing stages, Ojas owned modelling, evaluation and the adversarial work, and the decisions that shaped the conclusions were taken jointly. Each re-ran the other's scripts from the raw captures, and both verified every number against the generated tables.",
  152: None,
  154: 'Table A1. The three feature sets compared in Section 3.',
+ 158: 'Every commitment made in the proposal and the two interim reports. Of 13: 12 met, 1 not met.',
 }
 
 # Appendix A's "selected settings per family" table repeats the Configuration column of
@@ -174,6 +175,8 @@ CELLS = {
  (16, 3, 3): 'Four families on identical data: logistic regression, Random Forest, scikit-learn histogram gradient boosting, XGBoost',
  (16, 6, 3): 'All 78 original columns retained; 108 features in the primary set, with the pruning ablation reported',
  (16, 7, 3): 'Implemented and unit-tested (src/allowlist.py, 6 tests). Not evaluable on this release, which has no source IP column',
+ (16, 7, 2): 'Met',
+ (16, 8, 2): 'Met',
  (16, 8, 3): 'Implemented and evaluated in simulation: the original rule is disproved, the calibrated replacement detects pacing to about one probe per 91 s in 24 h',
  (16, 9, 3): 'Gated behind a consent form; the direct mirror fails TLS verification. Dependent work completed in simulation instead',
  (16, 12, 3): 'Features partitioned by control; an invariant model on responder evidence alone; the ensemble lifts worst-case recall from 0.0000 to 0.9996',

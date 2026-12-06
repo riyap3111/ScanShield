@@ -18,3 +18,4 @@ data/raw/
 ~$*
 # pytest
 .pytest_cache/
+~$*.docx
