@@ -24,7 +24,7 @@ def estimate(path):
     page = ((sec.page_height - sec.top_margin - sec.bottom_margin) / 914400) * 72
 
     def para_pts(p):
-        size = 8
+        size = 11
         for r in p.runs:
             if r.font.size:
                 size = r.font.size.pt
@@ -34,16 +34,23 @@ def estimate(path):
         cpl = max(10, int(tw * 72 / (size * 0.47)))
         lines = max(1, math.ceil(len(p.text) / cpl)) if p.text.strip() else 1
         after = p.paragraph_format.space_after.pt if p.paragraph_format.space_after else 4
-        return lines * size * 1.10 + after + (8 if p.style.name.startswith("Heading") else 0)
+        return lines * size * 1.18 + after + (8 if p.style.name.startswith("Heading") else 0)
 
     def table_pts(tb):
         total = 0
         for row in tb.rows:
             h = 0
             for cell in row.cells:
+                size = 10
+                for para in cell.paragraphs:
+                    for r in para.runs:
+                        if r.font.size:
+                            size = r.font.size.pt
+                            break
+                    break
                 w = (cell.width / 914400 if cell.width else tw / len(row.cells)) - 0.16
-                cpl = max(6, int(w * 72 / (7.5 * 0.47)))
-                h = max(h, math.ceil(max(1, len(cell.text)) / cpl) * 7.5 * 1.22 + 2.4)
+                cpl = max(6, int(w * 72 / (size * 0.47)))
+                h = max(h, math.ceil(max(1, len(cell.text)) / cpl) * size * 1.15 + 4)
             total += h
         return total
 
