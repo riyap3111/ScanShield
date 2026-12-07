@@ -1,0 +1,22 @@
+{
+  "ensemble_test": {
+    "split": "test (locked)",
+    "n_features": 23,
+    "precision": 0.9949531889994149,
+    "recall": 0.9999264922081741,
+    "f1": 0.9974336412963778,
+    "fpr": 0.003742474372186364,
+    "TN": 18368,
+    "FP": 69,
+    "FN": 1,
+    "TP": 13603,
+    "recall_ci_low": 0.9997794766245222,
+    "recall_ci_high": 1.0,
+    "fpr_ci_low": 0.0028746542279112653,
+    "fpr_ci_high": 0.0046645332754786575
+  },
+  "n_boot": 2000,
+  "mcnemar_any_significant": true,
+  "cleaning_gap_rows": 512,
+  "cleaning_gap_explained_by": "non-duplicate rows dropped for inf/NaN or negative times"
+}

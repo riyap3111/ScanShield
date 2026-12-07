@@ -30,12 +30,12 @@ import pandas as pd
 import joblib
 import matplotlib.pyplot as plt
 
-from config import PROC_DIR, MET_DIR, TAB_DIR, RAW_DIR, LABEL_COL, TARGET, TARGET_FPR
+from config import (PROC_DIR, MET_DIR, TAB_DIR, RAW_DIR, LABEL_COL, TARGET,
+                    TARGET_FPR, EXTERNAL_DIR)
 from utils import save_table, save_json, save_fig, style, select_model
 
 style()
 MODEL_DIR = PROC_DIR / "models"
-EXTERNAL_DIR = Path.home() / "Desktop" / "CICIDS_dataset"
 
 # Cleaning and engineering 2.5M flows is the slow part of this step, so a stratified sample of
 # each day is cached for step 13 (drift and alert-confidence baselines) instead of being redone.

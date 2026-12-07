@@ -1,4 +1,5 @@
 """Central configuration: paths, constants and column groups for ScanShield."""
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,12 @@ MONDAY_RAW = _raw("Monday-WorkingHours_pcap_ISCX")
 PORTSCAN_CLEAN = PROC_DIR / "portscan_clean.parquet"
 MONDAY_CLEAN = PROC_DIR / "monday_benign_clean.parquet"
 SPLIT_FILE = PROC_DIR / "split_indices.parquet"
+
+# Directory holding the other CICIDS2017 capture-day CSVs used by step 10 and step 20.
+# Override with the SCANSHIELD_EXTERNAL_DIR environment variable; the default is where the
+# CIC download lands if it is simply unzipped on the Desktop.
+EXTERNAL_DIR = Path(os.environ.get(
+    "SCANSHIELD_EXTERNAL_DIR", Path.home() / "Desktop" / "CICIDS_dataset"))
 
 RANDOM_STATE = 42
 LABEL_COL = "Label"

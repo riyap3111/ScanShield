@@ -1,0 +1,27 @@
+{
+  "unseen_days": 7,
+  "flows_scored": 2356057,
+  "benign_flows": 2021250,
+  "deployed_benign_alerts": 1038,
+  "ensemble_benign_alerts": 39415,
+  "deployed_benign_fpr": 0.0005135435992578849,
+  "ensemble_benign_fpr": 0.01950030921459493,
+  "busiest_day": "Friday PM DDoS",
+  "busiest_day_ensemble_alerts_all_traffic": 55798,
+  "busiest_day_ensemble_benign_alerts": 214,
+  "busiest_day_deployed_benign_alerts": 0,
+  "busiest_day_deployed_alerts_all_traffic": 0,
+  "alert_volume_trigger": 167394,
+  "ensemble_alerts_all_traffic": 129272,
+  "deployed_alerts_all_traffic": 1158,
+  "tightened_threshold": 0.9980667233467102,
+  "tightened_benign_alerts": 12702,
+  "tightened_benign_fpr": 0.006284230055658627,
+  "days_over_ceiling_default": [
+    "Thursday PM"
+  ],
+  "days_over_ceiling_tightened": [],
+  "quiet_days": 0,
+  "wall_seconds": 48.873497625,
+  "peak_rss_mb": 4182.949888
+}
