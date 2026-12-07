@@ -4,10 +4,11 @@
 #   01-06  Deliverable 2: audit, cleaning, EDA, feature sets and splits, baselines, summary
 #   07-14  Deliverable 3: feature engineering, model tuning, evaluation and error analysis,
 #          generalization, adversarial evasion and defense, responsible AI, monitoring
-#   15-21  Deliverable 4: slow-scan simulation, final model selection, the invariant
+#   15-22  Deliverable 4: slow-scan simulation, final model selection, the invariant
 #          model and ensemble, the model card and the audit of commitments, the
 #          confidence intervals and cost measurements, the whole-day ensemble
-#          monitoring baselines, and the report diagrams
+#          monitoring baselines, the ensemble at the recommended operating point,
+#          and the report diagrams
 #
 # Steps 10, 13 and 20 also read the other CICIDS2017 day files. The directory defaults to
 # ~/Desktop/CICIDS_dataset and is overridden with SCANSHIELD_EXTERNAL_DIR (see
@@ -22,7 +23,7 @@ start=$(date +%s)
 D2="01_load_and_audit 02_clean 03_eda 04_features_and_split 05_baselines"
 D3="07_feature_engineering 08_train_models 09_evaluate 10_generalization 11_adversarial 12_responsible_ai 13_monitoring"
 D4="15_slow_scan_simulation 16_final_model_selection 18_invariant_model 17_model_card_and_goals"
-D4B="19_report_additions 20_ensemble_monitoring 21_report_diagrams"
+D4B="19_report_additions 20_ensemble_monitoring 22_tightened_ensemble 21_report_diagrams"
 
 for s in $D2; do
   echo "=== $s ==="

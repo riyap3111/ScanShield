@@ -73,7 +73,11 @@ resampled separately (`ensemble_test_metrics.csv`, `bootstrap_ci.csv`):
 | Detector | Precision | Recall | F1 | False-alarm rate | FP / FN |
 |---|---|---|---|---|---|
 | Single model (XGBoost) | 1.00000 | 0.99897 [0.99838, 0.99949] | 0.99949 | 0.0000% [0.0000%, 0.0000%] | 0 / 14 |
-| Ensemble | 0.99495 | 0.99993 [0.99978, 1.00000] | 0.99743 | 0.3742% [0.2875%, 0.4665%] | 69 / 1 |
+| Ensemble, as shipped by step 18 | 0.99495 | 0.99993 [0.99978, 1.00000] | 0.99743 | 0.3742% [0.2875%, 0.4665%] | 69 / 1 |
+| **Ensemble, tightened (recommended)** | 0.99802 | 0.99971 [0.99934, 0.99993] | 0.99886 | 0.1464% [0.0975%, 0.2007%] | 27 / 4 |
+
+The row to quote is the tightened one: it is the only ensemble point that keeps every unseen
+day inside the 5% false-alarm ceiling (`tightened_ensemble.json`).
 
 Four model families (logistic regression, Random Forest, gradient boosting, XGBoost) miss
 14, 19, 22 and 14 scans respectively. Exact McNemar tests over the six pairs separate one
@@ -154,7 +158,7 @@ A drift alert triggers a human look, never an automatic retrain.
 ## Reproducing these numbers
 
 ```bash
-bash run_all.sh      # steps 01-21 from the raw CSVs; step 08 takes about an hour
+bash run_all.sh      # steps 01-22 from the raw CSVs; step 08 takes about an hour
 python -m pytest tests
 ```
 

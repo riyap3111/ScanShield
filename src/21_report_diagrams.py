@@ -154,16 +154,22 @@ def _test_scores():
         scores[nm] = mdl.predict_proba(df.loc[m_te, cols])[:, 1]
     hardened = joblib.load(MODEL_DIR / f"{slug}_hardened.joblib")
     invariant = joblib.load(MODEL_DIR / f"{slug}_invariant.joblib")
-    ens = ((hardened.predict_proba(df.loc[m_te, cols])[:, 1] >= thr[best]) |
-           (invariant.predict_proba(df.loc[m_te, inv_cols])[:, 1]
-            >= float(inv_meta["threshold_invariant"]))).astype(int)
-    return yte, scores, thr, best, names, ens
+    hard_fire = hardened.predict_proba(df.loc[m_te, cols])[:, 1] >= thr[best]
+    inv_score = invariant.predict_proba(df.loc[m_te, inv_cols])[:, 1]
+    ens = (hard_fire | (inv_score >= float(inv_meta["threshold_invariant"]))).astype(int)
+    # The recommended operating point: the invariant member tightened to the 99.9th
+    # percentile of benign scores, which is what keeps every unseen day inside the 5%
+    # ceiling. The looser point is kept so the two can be shown side by side.
+    thr_tight = float(json.load(open(MET_DIR / "ensemble_monitoring.json"))["tightened_threshold"])
+    ens_tight = (hard_fire | (inv_score >= thr_tight)).astype(int)
+    return yte, scores, thr, best, names, ens, ens_tight
 
 
-def confusion_pair(yte, scores, thr, best, ens):
+def confusion_pair(yte, scores, thr, best, ens_tight):
+    """Panel (b) is the recommended point, not the looser one the curve starts from."""
     fig, axes = plt.subplots(1, 2, figsize=(COL_W, 2.15))
     panels = [(f"(a) {best}, the single model", (scores[best] >= thr[best]).astype(int)),
-              ("(b) Ensemble, hardened OR invariant", ens)]
+              ("(b) Ensemble at the recommended point", ens_tight)]
     for ax, (title, pred) in zip(axes, panels):
         cm = confusion_matrix(yte, pred)
         # aspect="auto" lets the cells fill the axes; the default square aspect shrinks
@@ -225,8 +231,8 @@ def main():
     matplotlib.rcParams.update({"axes.titleweight": "normal"})
     pipeline()
     workflow()
-    yte, scores, thr, best, names, ens = _test_scores()
-    confusion_pair(yte, scores, thr, best, ens)
+    yte, scores, thr, best, names, ens, ens_tight = _test_scores()
+    confusion_pair(yte, scores, thr, best, ens_tight)
     comparison_two_panel(yte, scores, thr, names)
     print("wrote fig21_pipeline, fig22_response_workflow, fig23_confusion_pair, "
           "fig10b_model_comparison")
