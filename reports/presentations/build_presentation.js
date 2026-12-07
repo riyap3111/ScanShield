@@ -172,13 +172,12 @@ const chartBase = {
 // ==================================================================== SLIDES
 pres.addSection({ title: "Opening" });
 
-// -- 1 ---------------------------------------------------------------------
+// -- 1 -- title ------------------------------------------------------------
 {
   const s = newSlide("TITLE", "Opening");
   NG();
   s.addText("ScanShield", { placeholder: "title" });
-  s.addText("Catching the people who try every door on the network",
-    { placeholder: "body" });
+  s.addText("Catching the people who try every door on the network", { placeholder: "body" });
   NG();
   s.addText("Riya Sanjiv Pradhan   ·   Ojas Prashant Suratkar", { x: 0.72, y: 2.42,
     w: 8.6, h: 0.3, margin: 0, fontSize: 14, bold: true, color: "8FA3C0", isTextBox: true,
@@ -189,62 +188,51 @@ pres.addSection({ title: "Opening" });
   NG();
   s.addImage({ path: ART("07_hero.png"), x: 0, y: 3.28, w: 10, h: 2.345,
     objectName: A("hero") });
-  s.addNotes("Hello - we are NetSentries. Our project is called ScanShield. "
+  s.addNotes("[Riya, ~30s] Hello - we are NetSentries. Our project is ScanShield. "
     + "In one line: it spots the moment somebody starts trying every door on a network, "
-    + "which is almost always the step right before a real attack.");
+    + "which is the step right before an attack. "
+    + "Riya takes slides 1 to 7, Ojas takes 8 to 12, and we close together on 13 to 15.");
 }
 
 pres.addSection({ title: "The problem" });
 
-// -- 2 ---------------------------------------------------------------------
+// -- 2 -- problem + why it is hard ----------------------------------------
 {
   const s = newSlide("CONTENT", "The problem");
   NG();
   s.addText("Before a break-in, somebody tries every door", { placeholder: "title" });
-  kicker(s, "That is a port scan. Thousands of quick knocks, looking for the one door left open.");
+  kicker(s, "That is a port scan: thousands of quick knocks, looking for the one door left open.");
   NG();
-  s.addImage({ path: ART("01_problem.gif"), x: 1.0, y: 1.3, w: 8.0, h: 3.75,
+  s.addImage({ path: ART("01_problem.gif"), x: 0.42, y: 1.36, w: 5.5, h: 2.58,
     objectName: A("gifproblem") });
-  s.addNotes("A port is a door into a machine. An attacker who wants in does not guess - "
-    + "they knock on every port on every machine and write down which ones answer. "
-    + "Catch that step and you are ahead of the attack instead of cleaning up after it. "
-    + "In the public data we use, this reconnaissance comes before the breach every time.");
-}
-
-// -- 3 ---------------------------------------------------------------------
-{
-  const s = newSlide("CONTENT", "The problem");
-  NG();
-  s.addText("Why it is hard to catch", { placeholder: "title" });
-  kicker(s, "Each knock looks like an ordinary connection that simply did not go through.");
-  NG();
-  s.addImage({ path: ART("05_haystack.gif"), x: 0.5, y: 1.42, w: 5.3, h: 2.48,
-    objectName: A("gifhay") });
-  tile(s, { x: 6.0, y: 1.3, w: 3.5, h: 1.2, glyph: "1", color: H.red,
+  tile(s, { x: 6.1, y: 1.3, w: 3.4, h: 1.2, glyph: "1", color: H.red,
     head: "It blends in",
     body: "One scan is a handful of bytes - the same as any failed connection." });
-  tile(s, { x: 6.0, y: 2.6, w: 3.5, h: 1.2, glyph: "2", color: H.amber,
+  tile(s, { x: 6.1, y: 2.6, w: 3.4, h: 1.2, glyph: "2", color: H.amber,
     head: "There is a lot of it",
     body: "One week of this network is 2.4 million connections." });
-  tile(s, { x: 6.0, y: 3.9, w: 3.5, h: 1.2, glyph: "3", color: H.blue,
+  tile(s, { x: 6.1, y: 3.9, w: 3.4, h: 1.2, glyph: "3", color: H.blue,
     head: "Noise gets switched off",
-    body: "A detector that cries wolf is one nobody listens to." });
-  bar(s, { y: 4.14, x: 0.5, w: 5.3, h: 0.54, color: H.grey, size: 12,
-    text: "So: catch nearly all of them, and stay quiet the rest of the time." });
-  s.addNotes("Three things make this hard. A scan is tiny, so it looks like normal failure "
-    + "traffic. There is an enormous amount of traffic to look through. And the cost of a "
-    + "false alarm is high - an analyst who gets flooded stops reading the queue. "
-    + "That tension - catch almost everything, stay quiet - is the whole problem.");
+    body: "A detector that cries wolf is one nobody reads." });
+  bar(s, { y: 4.12, x: 0.42, w: 5.5, h: 0.54, color: H.grey, size: 12,
+    text: "So the job is: catch nearly all of them, and stay quiet the rest of the time." });
+  s.addNotes("[Riya, ~70s] A port is a door into a machine. An attacker who wants in does "
+    + "not guess - they knock on every port and write down which ones answer. Catch that "
+    + "step and you are ahead of the attack rather than cleaning up after it; in this "
+    + "dataset the reconnaissance comes before the damage. "
+    + "Three things make it hard. A scan is tiny, so it looks like an ordinary failed "
+    + "connection. There is an enormous amount of traffic to sift. And false alarms are "
+    + "expensive - an analyst who gets flooded stops reading the queue.");
 }
 
 pres.addSection({ title: "What we built" });
 
-// -- 4 ---------------------------------------------------------------------
+// -- 3 -- pipeline ---------------------------------------------------------
 {
   const s = newSlide("CONTENT", "What we built");
   NG();
   s.addText("What we built", { placeholder: "title" });
-  kicker(s, "Five steps, fully automated. One command rebuilds every number in this deck.");
+  kicker(s, "Five steps, all automated, and the whole thing re-runs from one command.");
   const steps = [
     ["1", "Collect", "Network conversations, one line each", H.blue],
     ["2", "Clean", "Drop duplicates and broken rows", H.purple],
@@ -270,22 +258,24 @@ pres.addSection({ title: "What we built" });
         fill: { color: H.edge }, line: { color: H.edge, width: 0 }, objectName: A("steparrow") });
     }
   });
-  bar(s, { y: 3.78, color: H.green,
-    text: "The whole thing runs on a laptop in 49 seconds - no GPU, no cloud bill." });
-  bar(s, { y: 4.38, color: H.blue,
-    text: "Every step is a numbered script, so anyone can re-run it and get the same answer." });
-  s.addNotes("This is the whole system on one slide. Raw network records come in, we clean "
-    + "them, we turn each connection into 108 behaviour clues, two models score it, and what "
-    + "comes out is a ranked queue. Nothing here is a notebook we ran by hand - it is 22 "
-    + "numbered scripts and a test suite, so the results are reproducible.");
+  bar(s, { y: 3.78, color: H.blue,
+    text: "Twenty-one numbered scripts and a test suite, so anyone can re-run it and get the same answer." });
+  bar(s, { y: 4.38, color: H.green,
+    text: "Scoring 2.4 million connections takes under a minute on a laptop; a full retrain, about an hour." });
+  s.addNotes("[Riya, ~60s] This is the whole system. Raw flow records come in, we clean "
+    + "them, we turn each connection into 108 behaviour clues, two models score it, and out "
+    + "comes a ranked queue. Nothing here was run by hand: it is twenty-one numbered scripts "
+    + "plus tests, so every number in this deck is reproducible. "
+    + "Scoring is fast - under a minute for 2.4 million flows on a laptop, no GPU. The "
+    + "expensive part is tuning, about an hour, and that only happens when we retrain.");
 }
 
-// -- 5 ---------------------------------------------------------------------
+// -- 4 -- data -------------------------------------------------------------
 {
   const s = newSlide("CONTENT", "What we built");
   NG();
   s.addText("The data", { placeholder: "title" });
-  kicker(s, "Seven days of traffic from a real working network, recorded one connection at a time.");
+  kicker(s, "CICIDS2017: seven days of a lab network built to behave like a working office.");
   NG();
   s.addShape(pres.ShapeType.roundRect, { x: 0.5, y: 1.42, w: 6.4, h: 0.62, rectRadius: 0.07,
     fill: { color: H.navy }, line: { color: H.navy, width: 0 }, objectName: A("funnel1") });
@@ -302,9 +292,9 @@ pres.addSection({ title: "What we built" });
     { x: 5.45, y: 2.2, w: 4.05, h: 0.62, margin: 0, fontSize: 11.5, color: H.slate,
       valign: "middle", isTextBox: true, objectName: A("funnelnote") });
   NG();
-  const seg = [["Learn from it", "70%  \u00b7  149,521", H.green],
-               ["Tune on it", "15%  \u00b7  32,040", H.amber],
-               ["Final exam", "15%  \u00b7  32,041", H.red]];
+  const seg = [["Learn from it", "70%  ·  149,521", H.green],
+               ["Tune on it", "15%  ·  32,040", H.amber],
+               ["Final exam", "15%  ·  32,041", H.red]];
   seg.forEach(([lab, sub, col], i) => {
     const x = 0.5 + i * 1.62;
     s.addShape(pres.ShapeType.roundRect, { x, y: 2.98, w: 1.54, h: 0.66, rectRadius: 0.07,
@@ -318,136 +308,175 @@ pres.addSection({ title: "What we built" });
     text: "The final exam was sealed until the very end, and opened exactly once." });
   bar(s, { y: 4.38, color: H.amber,
     text: "Repeats were removed before the split, so no connection appears on both sides." });
-  s.addNotes("The data is CICIDS2017 - a week of traffic from a lab network built to look "
-    + "like a real office, with labelled attacks in it. We removed exact duplicate rows and "
-    + "broken records first, and crucially we did that before splitting, so the same "
-    + "connection can never be in both the training set and the exam. "
-    + "We looked at the final 15 percent once, at the end, after every decision was locked.");
+  s.addNotes("[Riya, ~55s] The data is CICIDS2017 - a public capture from a lab network "
+    + "built to look like an office, with labelled attacks in it. It is not real user "
+    + "traffic, and that matters when we talk about limits later. "
+    + "A quarter of the rows are exact duplicates, because a scanner sends near-identical "
+    + "probes. We removed them before splitting, so the same connection can never sit on "
+    + "both sides. The final 15% was opened once, at the end, after every decision was locked.");
 }
 
-// -- 6 ---------------------------------------------------------------------
+// -- 5 -- what it keys on --------------------------------------------------
 {
   const s = newSlide("CONTENT", "What we built");
   NG();
   s.addText("A scan behaves nothing like a real visit", { placeholder: "title" });
-  kicker(s, "The model learns behaviour - not who you are. No names, no addresses, no message contents.");
+  kicker(s, "The model reads behaviour only - no names, no addresses, no message contents.");
   NG();
   s.addImage({ path: ART("02_contrast.gif"), x: 0.5, y: 1.36, w: 6.3, h: 2.95,
     objectName: A("gifcontrast") });
   mini(s, { x: 7.0, y: 1.3, w: 2.5, h: 1.42, color: H.blue, head: "A real visit",
-    body: "231 bytes, traffic both ways, a conversation that lasts." });
+    body: "231 bytes, packets both ways, a conversation that lasts." });
   mini(s, { x: 7.0, y: 2.86, w: 2.5, h: 1.42, color: H.red, head: "A scan",
-    body: "8 bytes, 2 packets, one direction, gone in an instant." });
-  bar(s, { y: 4.42, color: H.green, size: 12,
-    text: "Those typical values are what the model keys on - and they are the same whoever is scanning." });
-  s.addNotes("This is the intuition behind the whole model. A genuine visit is a conversation: "
-    + "a few hundred bytes, packets going both ways, lasting a while. A scan is a single poke "
-    + "that nobody answers - about 8 bytes and two packets, in one direction. "
-    + "Those are the median values from our data. The model never sees an IP address or any "
-    + "payload; it only sees the shape of the connection.");
+    body: "8 bytes, 2 packets - one each way - and it is over." });
+  bar(s, { y: 4.42, color: H.amber, size: 12,
+    text: "Those are clues the attacker controls - which is why we later add a model that reads only the reply." });
+  s.addNotes("[Riya, ~60s] This is the intuition behind the model. A genuine visit is a "
+    + "conversation: a few hundred bytes, packets both ways, lasting a while. A scan is a "
+    + "single poke - about 8 bytes, two packets, one each way, over immediately. Those are "
+    + "the median values from our data, and the model never sees an address or any payload. "
+    + "Hold onto one thing: size, timing and emptiness are all chosen by the attacker. That "
+    + "becomes the most important finding in the project, on slide 9.");
 }
 
 pres.addSection({ title: "How it performs" });
 
-// -- 7 ---------------------------------------------------------------------
+// -- 6 -- results ----------------------------------------------------------
 {
   const s = newSlide("CONTENT", "How it performs");
   NG();
   s.addText("How well does it work?", { placeholder: "title" });
-  kicker(s, "Scored once, on 32,041 connections the model had never seen before.");
+  kicker(s, "Scored once on 32,041 unseen connections - and all four families land within eight flows.");
   NG();
-  s.addText("Scans missed, out of 13,604  ·  lower is better", { x: 0.5, y: 1.3, w: 5.6,
-    h: 0.28, margin: 0, fontSize: 12, bold: true, color: H.navy, isTextBox: true,
+  s.addText("Mistakes on the locked test set  ·  lower is better", { x: 0.42, y: 1.3,
+    w: 5.6, h: 0.28, margin: 0, fontSize: 12, bold: true, color: H.navy, isTextBox: true,
     objectName: A("chartlab") });
-  NG();
-  s.addChart(pres.charts.BAR, [{
-    name: "Scans missed",
-    labels: ["Simple baseline", "Random forest", "Gradient boosting", "XGBoost", "ScanShield"],
-    values: [14, 19, 22, 14, 4],
-  }], Object.assign({}, chartBase, {
-    x: 0.42, y: 1.6, w: 5.7, h: 3.0, barDir: "bar",
-    chartColors: [H.grey], invertedColors: [H.grey],
-    catAxisLabelFontSize: 11.5, valAxisHidden: true, valGridLine: { style: "none" },
-    dataLabelPosition: "outEnd", barGapWidthPct: 40,
+  s.addChart(pres.charts.BAR, [
+    { name: "Scans missed", labels: ["Baseline (LR)", "Random forest", "Grad. boosting", "XGBoost", "ScanShield"], values: [14, 19, 22, 14, 4] },
+    { name: "False alarms", labels: ["Baseline (LR)", "Random forest", "Grad. boosting", "XGBoost", "ScanShield"], values: [1, 0, 0, 0, 27] },
+  ], Object.assign({}, chartBase, {
+    x: 0.3, y: 1.6, w: 5.8, h: 2.9, barDir: "col",
+    chartColors: [H.navy, H.amber], showLegend: true, legendPos: "b",
+    legendFontSize: 11, legendColor: H.navy, barGapWidthPct: 45,
   }));
-  stat(s, { x: 6.4, y: 1.3, w: 3.1, h: 1.16, value: "13,600", color: H.green,
+  stat(s, { x: 6.2, y: 1.3, w: 3.3, h: 1.04, value: "13,600", color: H.green, vsize: 26,
     label: "of 13,604 scans caught" });
-  stat(s, { x: 6.4, y: 2.6, w: 3.1, h: 1.16, value: "27", color: H.amber,
-    label: "false alarms, out of 18,437 normal connections" });
-  stat(s, { x: 6.4, y: 3.9, w: 3.1, h: 1.16, value: "0.9989", color: H.blue,
-    label: "F1 score - the headline number" });
-  s.addNotes("Here is the result. The bars are the five approaches we compared, and the bar "
-    + "is how many scans each one let through. ScanShield - our final detector, which is two "
-    + "models voting together - missed four out of 13,604. "
-    + "On the other side of the ledger it raised 27 false alarms out of 18,437 normal "
-    + "connections, which is about one in seven hundred. We scored this split exactly once.");
+  stat(s, { x: 6.2, y: 2.44, w: 3.3, h: 1.04, value: "27", color: H.amber, vsize: 26,
+    label: "false alarms, of 18,437 normal flows" });
+  stat(s, { x: 6.2, y: 3.58, w: 3.3, h: 1.04, value: "0.9989", color: H.blue, vsize: 26,
+    label: "F1 at the point we recommend" });
+  bar(s, { y: 4.72, x: 0.42, w: 9.08, h: 0.44, color: H.grey, size: 11.5,
+    text: "Every family lands within eight flows: this capture is easy. Everything after it is where the work is." });
+  s.addNotes("[Riya, ~90s] Five approaches, including a plain logistic-regression baseline, "
+    + "all on the same 108 features, picked on validation and scored once on the test split. "
+    + "The dark bars are scans missed, the amber bars are false alarms - and they pull "
+    + "against each other. XGBoost alone misses 14 and raises none. ScanShield, which is "
+    + "XGBoost plus a second model voting together, misses 4 and pays 27 false alarms out of "
+    + "18,437 normal flows. We chose that trade because of slide 9. "
+    + "Be honest about one thing: the four families differ by eight flows out of 32,041, and "
+    + "a statistical test says none is better than another. Port scans in this capture are "
+    + "easy to separate. The interesting evidence is everything that comes next.");
 }
 
-// -- 8 ---------------------------------------------------------------------
+// -- 7 -- when it is wrong -------------------------------------------------
+{
+  const s = newSlide("CONTENT", "How it performs");
+  NG();
+  s.addText("When it gets it wrong", { placeholder: "title" });
+  kicker(s, "Both kinds of mistake, and what they actually look like.");
+  NG();
+  s.addImage({ path: ART("05_haystack.gif"), x: 0.42, y: 1.36, w: 5.3, h: 2.48,
+    objectName: A("gifhay") });
+  tile(s, { x: 5.95, y: 1.3, w: 3.55, h: 1.62, glyph: "FP", color: H.amber,
+    head: "The 27 false alarms",
+    body: "Normal connections that behaved like a probe - 0.15% of them. The single model raised none; the harder-to-fool member is what costs them." });
+  tile(s, { x: 5.95, y: 3.05, w: 3.55, h: 1.62, glyph: "FN", color: H.red,
+    head: "The 4 missed scans",
+    body: "Probes that drew a reply, so they found an open service. Of the single model's 14 misses, 11 got a reply - we are weakest where it costs most." });
+  bar(s, { y: 4.0, x: 0.42, w: 5.3, h: 0.54, color: H.blue, size: 12,
+    text: "A false alarm here means a connection is questioned - never blocked." });
+  s.addNotes("[Riya, ~70s] Worth being specific about both kinds of error. "
+    + "A false alarm is a real connection that behaved like a probe - short, one-sided, no "
+    + "reply. There are 27 of them, 0.15% of normal traffic, and they come from the second, "
+    + "harder-to-fool model; the single model raised none. Nothing is blocked on an alert, "
+    + "so the cost is a few seconds of an analyst's attention. "
+    + "The misses are more interesting. Of the single model's 14, eleven drew a reply and "
+    + "seven carried payload - meaning they hit an open service. So we are least reliable on "
+    + "exactly the probes an attacker would act on, and that is why the ensemble, which cuts "
+    + "them to four, is what we recommend.");
+}
+
+// -- 8 -- generalization ---------------------------------------------------
 {
   const s = newSlide("CONTENT", "How it performs");
   NG();
   s.addText("Days it had never seen", { placeholder: "title" });
   kicker(s, "Six more days of this network: 2.4 million connections, 13 unseen attack types.");
   NG();
-  s.addText("False alarms per day, as a share of normal traffic", { x: 0.5, y: 1.36, w: 6.2,
+  s.addText("False alarms per day, as a share of normal traffic", { x: 0.42, y: 1.34, w: 6.3,
     h: 0.28, margin: 0, fontSize: 12, bold: true, color: H.navy, isTextBox: true,
     objectName: A("chartlab") });
-  NG();
-  s.addChart([
-    { type: pres.charts.BAR,
-      data: [{ name: "False alarms", labels: ["Mon", "Tue", "Wed", "Thu AM", "Thu PM", "Fri AM", "Fri PM"],
-               values: [0.115, 0.0, 0.126, 0.127, 4.41, 0.105, 0.082] }],
-      options: { chartColors: [H.blue], barGapWidthPct: 45, dataLabelFormatCode: '0.0"%"' } },
-    { type: pres.charts.LINE,
-      data: [{ name: "Our 5% ceiling", labels: ["Mon", "Tue", "Wed", "Thu AM", "Thu PM", "Fri AM", "Fri PM"],
-               values: [5, 5, 5, 5, 5, 5, 5] }],
-      options: { chartColors: [H.red], lineSize: 2, lineDash: "dash", showValue: false,
-                 lineDataSymbol: "none" } },
-  ], Object.assign({}, chartBase, {
-    x: 0.42, y: 1.66, w: 6.3, h: 2.9, valAxisMaxVal: 5.6, valAxisMinVal: 0,
-    valAxisLabelFormatCode: '0"%"', dataLabelPosition: "outEnd",
+  s.addText("top of the chart = our 5% ceiling", { x: 0.42, y: 1.34, w: 6.3, h: 0.28,
+    margin: 0, fontSize: 11, italic: true, color: H.red, align: "right", isTextBox: true,
+    objectName: A("ceiling") });
+  s.addChart(pres.charts.BAR, [{
+    name: "False alarms",
+    labels: ["Mon", "Tue", "Wed", "Thu AM", "Thu PM", "Fri AM", "Fri PM"],
+    values: [0.115, 0.0, 0.126, 0.127, 4.41, 0.105, 0.082],
+  }], Object.assign({}, chartBase, {
+    x: 0.3, y: 1.64, w: 6.4, h: 2.9, barDir: "col",
+    chartColors: [H.blue], valAxisMaxVal: 5.0, valAxisMinVal: 0,
+    valAxisLabelFormatCode: '0"%"', dataLabelFormatCode: '0.00"%"',
+    dataLabelFontSize: 10.5, barGapWidthPct: 45,
   }));
-  stat(s, { x: 7.0, y: 1.5, w: 2.5, h: 1.36, value: "7 of 7", color: H.green, vsize: 26,
-    label: "days stayed under the 5% noise limit we promised" });
-  stat(s, { x: 7.0, y: 3.06, w: 2.5, h: 1.36, value: "6 days", color: H.blue, vsize: 26,
-    label: "sat below 0.13% - that is near silence" });
-  bar(s, { y: 4.66, x: 0.42, w: 6.3, h: 0.44, color: H.amber, size: 11.5,
-    text: "One busy Thursday afternoon rose to 4.4% - still inside the limit, and it is the day we watch." });
-  s.addNotes("A model that only works on the day it was trained is useless. So we replayed "
-    + "six other days from the same network - two and a half million connections, with twelve "
-    + "attack types it had never been shown. Six of the seven days are almost silent. "
-    + "One Thursday afternoon, an unusual traffic mix, rose to 4.4 percent - under the five "
-    + "percent ceiling we committed to in the proposal, and that day is exactly what our "
-    + "monitoring plan tells the team to watch.");
+  stat(s, { x: 7.0, y: 1.42, w: 2.5, h: 1.42, value: "7 of 7", color: H.green, vsize: 24,
+    label: "days inside the 5% ceiling we promised in the proposal" });
+  stat(s, { x: 7.0, y: 3.0, w: 2.5, h: 1.42, value: "0.051%", color: H.blue, vsize: 24,
+    label: "alert rate for the single model over the same 2.02M benign flows" });
+  bar(s, { y: 4.62, x: 0.42, w: 9.08, h: 0.46, color: H.amber, size: 11.5,
+    text: "Thursday afternoon reached 4.4% - inside the limit, and the day the monitoring plan tells us to watch." });
+  s.addNotes("[Ojas, ~85s] A model that only works on its own training day is useless, so "
+    + "we replayed every other capture day unchanged, at the frozen threshold: 2,356,057 "
+    + "flows, of which 2,021,250 are benign, plus 13 attack types it had never seen. "
+    + "The bars are the recommended ensemble's false-alarm rate per day. Six days sit at or "
+    + "below 0.13% - near silence. One Thursday afternoon, with an unusual traffic mix, "
+    + "reaches 4.4%: inside the 5% ceiling we committed to, but thin margin, which is "
+    + "exactly why it is written into the monitoring plan. "
+    + "For comparison, the single model over the same days alerts on 0.051% of benign flows. "
+    + "Quieter - but as the next slide shows, it is the one an attacker can walk past.");
 }
 
-// -- 9 ---------------------------------------------------------------------
+// -- 9 -- adversarial ------------------------------------------------------
 {
   const s = newSlide("CONTENT", "How it performs");
   NG();
   s.addText("We tried to sneak past it, on purpose", { placeholder: "title" });
-  kicker(s, "Nine evasion tricks: slow the scan down, pad the packets, fake a handshake.");
+  kicker(s, "Five evasion techniques, eight variants: slow it down, pad the packets, fake a handshake.");
   NG();
   s.addImage({ path: ART("04_disguise.gif"), x: 0.5, y: 1.4, w: 6.4, h: 3.0,
     objectName: A("gifdisguise") });
-  mini(s, { x: 7.1, y: 1.3, w: 2.4, h: 1.6, color: H.amber, head: "What we found",
-    body: "A patient, padded scan could slip past the first version." });
-  mini(s, { x: 7.1, y: 3.0, w: 2.4, h: 1.6, color: H.green, head: "What we did",
-    body: "Trained on those tricks, plus a model using only clues nobody can fake." });
+  mini(s, { x: 7.1, y: 1.3, w: 2.4, h: 1.7, color: H.amber, head: "What we found",
+    body: "Mean recall fell to 0.26, the combined attack to 0.00 - all clues the attacker picks." });
+  mini(s, { x: 7.1, y: 3.1, w: 2.4, h: 1.7, color: H.green, head: "What we did",
+    body: "Trained on the tricks, plus a model reading only the target's reply, which cannot be faked." });
   bar(s, { y: 4.56, x: 0.5, w: 6.4, h: 0.46, color: H.green, size: 12,
-    text: "Worst case across all nine tricks now: 98.7% of scans still caught." });
-  s.addNotes("We did not want to find this out from an attacker, so we attacked it ourselves. "
-    + "We built nine evasive scans - spread out over time, padded with junk bytes, dressed up "
-    + "to look like a real handshake - and replayed them. The first version could be fooled by "
-    + "the patient ones. So we did two things: we trained on those evasive versions, and we "
-    + "added a second model that is only allowed to use clues the attacker does not control. "
-    + "The two vote together. Across all nine tricks, the worst case is now 98.7 percent caught.");
+    text: "Worst case across every attack we could build: 0.00 before, 98.7% caught after." });
+  s.addNotes("[Ojas, ~95s] We did not want to learn this from an attacker, so we attacked "
+    + "ourselves: five evasion techniques, eight variants - probes spread out in time, padded "
+    + "with junk bytes, dressed up as a completed handshake. "
+    + "The result was the most important finding in the project. Mean recall fell to 0.26, "
+    + "and 24 bytes of padding per probe took detection from 0.999 to effectively zero. The "
+    + "model had learned that a scan is small, empty and unanswered - and all three of those "
+    + "are the attacker's choice. "
+    + "So we split the 108 features by who controls them and trained a second model only on "
+    + "how the target replies, which the attacker cannot fake, and ran both together. Worst "
+    + "case across every attack we could construct goes from zero to 98.7%. That is what the "
+    + "27 false alarms on slide 6 buy.");
 }
 
 pres.addSection({ title: "Using it" });
 
-// -- 10 --------------------------------------------------------------------
+// -- 10 -- responsible AI --------------------------------------------------
 {
   const s = newSlide("CONTENT", "Using it");
   NG();
@@ -455,75 +484,96 @@ pres.addSection({ title: "Using it" });
   kicker(s, "Responsible use was part of the design, not something bolted on at the end.");
   tile(s, { x: 0.5, y: 1.34, w: 2.96, h: 1.62, glyph: "P", color: H.blue, head: "Private",
     body: "No names, no IP addresses, no message contents - only the shape of the traffic." });
-  tile(s, { x: 3.54, y: 1.34, w: 2.96, h: 1.62, glyph: "F", color: H.purple, head: "Even-handed",
-    body: "Checked across traffic types: every group is caught, and none gets extra false alarms." });
+  tile(s, { x: 3.54, y: 1.34, w: 2.96, h: 1.62, glyph: "F", color: H.purple, head: "Checked for bias",
+    body: "No service group gets extra false alarms. The weak spot is file-sharing ports: 93.9% caught." });
   tile(s, { x: 6.58, y: 1.34, w: 2.92, h: 1.62, glyph: "H", color: H.green, head: "Human decides",
-    body: "ScanShield flags. A person acts. Nothing is blocked automatically." });
+    body: "ScanShield flags and explains. A person acts. Nothing is blocked automatically." });
   bar(s, { y: 3.14, color: H.amber,
     text: "Your own IT team scans too, so approved scanners can be put on an allow-list." });
   bar(s, { y: 3.74, color: H.blue,
     text: "Every alert carries the three clues behind it, so the analyst can argue with it." });
   bar(s, { y: 4.34, color: H.red,
-    text: "We say plainly what it is not: evidence of an attack, only a reason to look." });
-  s.addNotes("Three commitments. First, privacy: the model only ever sees traffic shape - "
-    + "no addresses, no content - so there is nothing in it to identify a person. Second, "
-    + "even-handedness: we checked the recall across different kinds of traffic, and no group "
-    + "is treated worse or generates extra noise. Third, a human is always in the loop - this "
-    + "raises alerts, it does not block anything by itself, and each alert shows its reasons.");
+    text: "We say plainly what it is not: evidence of an attacker, only a reason to look." });
+  s.addNotes("[Ojas, ~65s] Three commitments. Privacy: the model only ever sees traffic "
+    + "shape, so there is nothing in it that identifies a person. "
+    + "Bias: the data has no demographics, so we tested the dimensions that do exist - "
+    + "service group, flow size, capture period, day. No service group picks up extra false "
+    + "alarms, but recall is uneven: 93.9% on file-sharing ports, six scans missed out of "
+    + "ninety-nine, against 100% elsewhere. Those are services an attacker wants open, so we "
+    + "report it as a weak spot rather than round it away. "
+    + "And a human is always in the loop: this raises explained alerts, it never blocks.");
 }
 
-// -- 11 --------------------------------------------------------------------
+// -- 11 -- response + monitoring -------------------------------------------
 {
   const s = newSlide("CONTENT", "Using it");
   NG();
   s.addText("From an alert to an action", { placeholder: "title" });
-  kicker(s, "An alert is only worth raising if somebody can act on it in minutes.");
+  kicker(s, "An alert is only worth raising if somebody can act on it - and if we keep checking it.");
   NG();
-  s.addImage({ path: ART("06_response.png"), x: 1.1, y: 1.3, w: 7.8, h: 3.66,
+  s.addImage({ path: ART("06_response.png"), x: 0.42, y: 1.38, w: 5.4, h: 2.53,
     objectName: A("response") });
-  s.addNotes("And here is what happens next, because a detector that nobody acts on is just "
-    + "a logfile. The alert lands in a queue, ranked worst first. An analyst opens it and sees "
-    + "the three clues that triggered it. Then it is one of two outcomes: an outsider sweeping "
-    + "our ports gets blocked at the firewall, or it turns out to be our own IT running an "
-    + "audit, and it gets waved through and added to the allow-list. That decision path is "
-    + "written down in the report as a playbook.");
+  tile(s, { x: 6.0, y: 1.3, w: 3.5, h: 1.44, glyph: "M", color: H.blue, head: "Watched daily",
+    body: "Alert volume, false-alarm rate and feature drift - each with a number written down." });
+  tile(s, { x: 6.0, y: 2.88, w: 3.5, h: 1.72, glyph: "T", color: H.red, head: "The triggers",
+    body: "Over 33,390 alerts a day, over 5% false alarms, or a feature drifting two days running - a person looks, nothing retrains itself." });
+  bar(s, { y: 4.08, x: 0.42, w: 5.4, h: 0.54, color: H.green, size: 12,
+    text: "Noisy source? Rate-limit it at the perimeter. A person decides anything stronger." });
+  s.addNotes("[Ojas, ~70s] What happens next, because a detector nobody acts on is just a "
+    + "logfile. The alert lands in a queue ranked worst first, grouped by source. An analyst "
+    + "opens it and sees the clues that triggered it. Then one of two things: an outside "
+    + "scanner gets rate-limited at the perimeter and escalated, or it turns out to be our "
+    + "own IT running an audit and goes on the allow-list, which suppresses but never deletes. "
+    + "And we keep checking it: alert volume, false-alarm rate and feature drift are all "
+    + "monitored with written trigger numbers - 33,390 alerts a day, 5% false alarms, PSI "
+    + "over a quarter for two days. Every trigger calls a human; none of them retrains "
+    + "the model on its own.");
 }
 
-// -- 12 --------------------------------------------------------------------
+// -- 12 -- demo ------------------------------------------------------------
 {
   const s = newSlide("CONTENT", "Using it");
   NG();
   s.addText("The demo", { placeholder: "title" });
   kicker(s, "A short walk through the dashboard an analyst would actually sit in front of.");
   NG();
-  s.addImage({ path: ART("demo_alert_queue.jpg"), x: 0.5, y: 1.3, w: 5.8, h: 3.29,
-    objectName: A("demoshot") });
-  tile(s, { x: 6.5, y: 1.3, w: 3.0, h: 1.06, glyph: "1", color: H.blue, head: "Pick a day",
-    body: "Load traffic and score it." });
-  tile(s, { x: 6.5, y: 2.4, w: 3.0, h: 1.06, glyph: "2", color: H.amber, head: "Watch the queue",
-    body: "Riskiest alerts first." });
-  tile(s, { x: 6.5, y: 3.5, w: 3.0, h: 1.06, glyph: "3", color: H.green, head: "Open one",
-    body: "See why it was flagged." });
-  bar(s, { y: 4.7, x: 0.5, w: 9.0, h: 0.44, color: H.red, size: 11.5,
-    text: "Backup if the live app stalls: captured screenshots of the running dashboard, saved with the deck." });
-  s.addNotes("Now the demo. I will load a day of traffic, let ScanShield score it live, and "
-    + "show you the alert queue filling up with the riskiest connections at the top. Then I "
-    + "will open a single alert so you can see the clues behind it. "
-    + "If the live app misbehaves, these are screenshots from the real dashboard and I will "
-    + "talk through them instead.");
+  s.addImage({ path: ART("demo_alert_queue.jpg"), x: 0.42, y: 1.44, w: 4.5, h: 2.56,
+    objectName: A("demoqueue") });
+  s.addText("The alert queue - ranked, worst first", { x: 0.42, y: 4.04, w: 4.5, h: 0.26,
+    margin: 0, fontSize: 11.5, bold: true, color: H.navy, align: "center", isTextBox: true,
+    objectName: A("capq") });
+  NG();
+  s.addImage({ path: ART("demo_alert_ports.jpg"), x: 5.08, y: 1.44, w: 4.5, h: 2.56,
+    objectName: A("demoports") });
+  s.addText("Where the alerts are aimed", { x: 5.08, y: 4.04, w: 4.5, h: 0.26, margin: 0,
+    fontSize: 11.5, bold: true, color: H.navy, align: "center", isTextBox: true,
+    objectName: A("capp") });
+  bar(s, { y: 4.38, x: 0.42, w: 9.16, h: 0.42, color: H.blue, size: 11.5,
+    text: "Live: pick a day, watch the queue fill worst-first, open one alert and read why it fired." });
+  bar(s, { y: 4.86, x: 0.42, w: 9.16, h: 0.42, color: H.red, size: 11.5,
+    text: "Backup if the app stalls: these two screenshots, both captured from the running dashboard." });
+  s.addNotes("[Ojas, ~90s plus the live demo] I will load a day of traffic, let ScanShield "
+    + "score it live, and show the queue filling with the riskiest connections at the top. "
+    + "Then I will open one alert so you can see the clues behind it, and the chart of which "
+    + "ports the alerts are aimed at. "
+    + "If the live app misbehaves, these two screenshots are from the real dashboard and I "
+    + "will talk through them instead - same flow, same numbers.");
 }
 
 pres.addSection({ title: "Wrap-up" });
 
-// -- 13 --------------------------------------------------------------------
+// -- 13 -- promises --------------------------------------------------------
 {
   const s = newSlide("CONTENT", "Wrap-up");
   NG();
   s.addText("Did we do what we promised?", { placeholder: "title" });
-  kicker(s, "Thirteen commitments from the proposal and the earlier deliverables.");
-  stat(s, { x: 0.5, y: 1.3, w: 2.96, h: 1.0, value: "10", color: H.green, label: "done in full" });
-  stat(s, { x: 3.54, y: 1.3, w: 2.96, h: 1.0, value: "2", color: H.amber, label: "partly done" });
-  stat(s, { x: 6.58, y: 1.3, w: 2.92, h: 1.0, value: "1", color: H.red, label: "could not be done" });
+  kicker(s, "Thirteen commitments from the proposal and Deliverable 3 - 12 delivered, 10 of them in full.");
+  stat(s, { x: 0.5, y: 1.3, w: 2.96, h: 1.0, value: "12", color: H.green, vsize: 26,
+    label: "of 13 delivered" });
+  stat(s, { x: 3.54, y: 1.3, w: 2.96, h: 1.0, value: "10", color: H.blue, vsize: 26,
+    label: "of those, in full" });
+  stat(s, { x: 6.58, y: 1.3, w: 2.92, h: 1.0, value: "1", color: H.red, vsize: 26,
+    label: "could not be done" });
   const chips = [
     ["Catch 90%+ of scans", H.green], ["Under 5% false alarms", H.green],
     ["Beat a simple baseline", H.green], ["Rank alerts by risk", H.green],
@@ -546,14 +596,15 @@ pres.addSection({ title: "Wrap-up" });
   });
   bar(s, { y: 4.46, color: H.red, size: 11.5,
     text: "The one we could not do: the version of this dataset that keeps IP addresses is no longer published." });
-  s.addNotes("We wrote down thirteen things we said we would deliver, and we graded ourselves "
-    + "against them in the report. Ten are done in full. Two are partly done: the allow-list "
-    + "is designed and documented but not wired into the live app, and our slow-scan clues "
-    + "only reach back one day. One we could not do at all - the version of this dataset that "
-    + "keeps IP addresses is no longer distributed, so we cannot group probes by source.");
+  s.addNotes("[Riya, ~60s] We wrote down thirteen commitments and graded ourselves against "
+    + "them in the report. Twelve are delivered, ten of those in full. "
+    + "Two are partly done: the allow-list is designed and documented but could not be "
+    + "tested, and our slow-scan clues only reach back one day. One we could not do at all - "
+    + "the release of this dataset that keeps IP addresses is behind a consent form whose "
+    + "mirror fails certificate checks, so we cannot group probes by source.");
 }
 
-// -- 14 --------------------------------------------------------------------
+// -- 14 -- limits ----------------------------------------------------------
 {
   const s = newSlide("CONTENT", "Wrap-up");
   NG();
@@ -561,27 +612,27 @@ pres.addSection({ title: "Wrap-up" });
   kicker(s, "Three honest limits - and what we would do about each one.");
   tile(s, { x: 0.5, y: 1.3, w: 2.96, h: 2.12, glyph: "1", color: H.amber,
     head: "Very slow scans",
-    body: "One probe every minute and a half can stay under a one-day window.\n\nNext: widen the window to a week." });
+    body: "One probe every 91 seconds stays under a one-day window.\n\nNext: cost out a seven-day window." });
   tile(s, { x: 3.54, y: 1.3, w: 2.96, h: 2.12, glyph: "2", color: H.blue,
     head: "One week, one lab",
-    body: "All seven days come from the same lab network in the same week.\n\nNext: test it on traffic from elsewhere." });
+    body: "All seven days come from the same lab capture, in one week of 2017.\n\nNext: validate on a modern capture." });
   tile(s, { x: 6.58, y: 1.3, w: 2.92, h: 2.12, glyph: "3", color: H.purple,
     head: "No addresses",
     body: "Without a source address we cannot join up probes from one attacker.\n\nNext: run it where the source is kept." });
   bar(s, { y: 3.6, color: H.green,
-    text: "It also needs a monthly check-up: alert volume and false-alarm rate against written triggers." });
+    text: "Recommendation: deploy it as a ranked queue for analysts, reviewed monthly against the triggers." });
   bar(s, { y: 4.2, color: H.grey,
-    text: "And it answers one question only - is this a port scan? It is a reason to look, not proof of an attack." });
-  s.addNotes("Being straight about the edges. A very patient attacker - one probe every ninety "
-    + "seconds - can stay under a one-day window, and widening that window is the obvious next "
-    + "step. All our data is one week from one lab network, so the honest claim is that it "
-    + "works there, and we would want to test it elsewhere. And without source addresses we "
-    + "cannot say 'these fifty probes are all the same person'. "
-    + "We also wrote a monitoring plan with specific trigger numbers, because a model that is "
-    + "never checked quietly goes stale.");
+    text: "And it answers one question only - is this a port scan? A reason to look, not proof of an attack." });
+  s.addNotes("[Riya, ~65s] Being straight about the edges. A patient attacker - one probe "
+    + "every 91 seconds - stays under a one-day window; widening it is the next move, and we "
+    + "costed that out. All our data is one week from one 2017 lab capture, so the honest "
+    + "claim is that it works there. And with no source addresses we cannot say these fifty "
+    + "probes are all the same person - which also blocked testing two of our own controls. "
+    + "The recommendation is deliberately modest: deploy it as a ranked, explained queue for "
+    + "analysts, with human review at every tier and a monthly check against written triggers.");
 }
 
-// -- 15 --------------------------------------------------------------------
+// -- 15 -- close -----------------------------------------------------------
 {
   const s = newSlide("CLOSE", "Wrap-up");
   NG();
@@ -589,8 +640,8 @@ pres.addSection({ title: "Wrap-up" });
     { placeholder: "title" });
   const outs = [
     ["It works", "13,600 of 13,604 scans caught, 27 false alarms, scored once.", H.green],
-    ["It holds up", "Quiet across 2.4 million connections it had never seen.", H.blue],
-    ["It survives a fight", "98.7% caught even when we actively tried to evade it.", H.amber],
+    ["It holds up", "0.63% false alarms across 2.02 million unseen flows, inside the ceiling every day.", H.blue],
+    ["It survives a fight", "Worst case 0.00 before, 98.7% after - every attack we could build.", H.amber],
   ];
   outs.forEach(([head, body, col], i) => {
     NG();
@@ -599,7 +650,7 @@ pres.addSection({ title: "Wrap-up" });
       fill: { color: H.navy }, line: { color: col, width: 2 }, objectName: A("outcard") });
     s.addText(head, { x: x + 0.18, y: 2.58, w: 2.36, h: 0.32, margin: 0, fontSize: 14.5,
       bold: true, color: col, isTextBox: true, objectName: A("outhead") });
-    s.addText(body, { x: x + 0.18, y: 2.94, w: 2.36, h: 0.86, margin: 0, fontSize: 11.5,
+    s.addText(body, { x: x + 0.18, y: 2.94, w: 2.36, h: 0.9, margin: 0, fontSize: 11.5,
       color: "C3D0E2", isTextBox: true, objectName: A("outbody") });
   });
   NG();
@@ -610,11 +661,11 @@ pres.addSection({ title: "Wrap-up" });
   s.addText("Code, report and every figure:\ngithub.com/riyap3111/ScanShield", { x: 6.0, y: 4.12,
     w: 3.25, h: 0.74, margin: 0, fontSize: 12, color: "8FA3C0", align: "right", isTextBox: true,
     objectName: A("repo") });
-  s.addNotes("To close: ScanShield catches reconnaissance - the step before the break-in. "
-    + "It catches essentially all of it on held-out data, it stays quiet across two and a half "
-    + "million connections it had never seen, and it keeps working when somebody actively "
-    + "tries to slip past it. Everything - the code, the report and every figure in this deck - "
-    + "is in the repository. Happy to take questions.");
+  s.addNotes("[Both, ~30s] To close: ScanShield catches reconnaissance, the step before the "
+    + "break-in. It catches essentially every scan on held-out data, it stays inside our "
+    + "noise ceiling on two million connections it had never seen, and it keeps working when "
+    + "somebody actively tries to slip past it - which is the part we are proudest of, "
+    + "because the first version did not. Everything is in the repository. Questions?");
 }
 
 // ---------------------------------------------------------------- write

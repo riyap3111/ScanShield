@@ -323,7 +323,7 @@ def png_response():
     im, d = canvas()
     rrect(d, (0, 0, W, H), 0, WHITE)
     cols = [(104, "1", "ScanShield flags it", RED), (320, "2", "An analyst looks", BLUE),
-            (536, "3", "Block or wave through", GREEN)]
+            (536, "3", "Rate-limit or allow", GREEN)]
     for cx, num, cap, col in cols:
         ell(d, (cx - 17, 24, cx + 17, 58), col)
         text(d, (cx, 42), num, 17, WHITE, True, "mm")
@@ -345,14 +345,14 @@ def png_response():
     rrect(d, (364, 174, 380, 196), 3, NAVY); rrect(d, (344, 196, 400, 202), 3, NAVY)
     # 3 - two outcomes
     rrect(d, (452, 94, 620, 144), 8, (253, 231, 235), RED, 2)
-    ell(d, (466, 106, 492, 132), RED); text(d, (479, 119), "X", 14, WHITE, True, "mm")
-    text(d, (504, 112), "known scanner", 14, NAVY, True, "lm")
-    text(d, (504, 130), "block the source", 13, GREY, False, "lm")
+    ell(d, (466, 106, 492, 132), RED); text(d, (479, 119), "!", 14, WHITE, True, "mm")
+    text(d, (504, 112), "outside scanner", 14, NAVY, True, "lm")
+    text(d, (504, 130), "rate-limit at the edge", 13, GREY, False, "lm")
     rrect(d, (452, 158, 620, 208), 8, (231, 245, 236), GREEN, 2)
     ell(d, (466, 170, 492, 196), GREEN)
     line(d, [(472, 183), (478, 189), (487, 176)], WHITE, 3)
     text(d, (504, 176), "our own IT scan", 14, NAVY, True, "lm")
-    text(d, (504, 194), "wave it through", 13, GREY, False, "lm")
+    text(d, (504, 194), "add to the allow-list", 13, GREY, False, "lm")
     for ax in (196, 424):
         line(d, [(ax, 140), (ax + 26, 140)], PALE, 4)
         d.polygon([((ax + 24) * S, 133 * S), ((ax + 36) * S, 140 * S), ((ax + 24) * S, 147 * S)], fill=PALE)

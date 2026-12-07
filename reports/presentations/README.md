@@ -11,11 +11,17 @@ and the fix land without a single extra definition.
 | Slide | What it answers |
 |------:|-----------------|
 | 1 | Who we are, what this is |
-| 2–3 | What the problem is, and why it is hard |
-| 4–6 | What we built, the data behind it, what it keys on |
-| 7–9 | How well it works, on new days, and under deliberate evasion |
-| 10–12 | Responsible use, the response playbook, the demo |
-| 13–15 | What we promised vs. delivered, honest limits, close |
+| 2 | What a port scan is, and why catching it is hard |
+| 3–5 | The pipeline, the data, what the model keys on |
+| 6 | Results: five model families, both kinds of mistake, the trade |
+| 7 | What the false alarms and the missed scans actually look like |
+| 8 | Generalization: seven unseen days against the 5% ceiling |
+| 9 | Adversarial evasion, and the fix |
+| 10–12 | Responsible use, response plus monitoring, the demo |
+| 13–15 | Promised vs. delivered, honest limits, close |
+
+Speaker notes name the presenter and a rough duration, so the 10–12 minutes are split
+between both of us on the slide itself.
 
 The five animated GIFs play by themselves in slideshow view (PowerPoint and Keynote). In
 editing view you only see the first frame — that is normal, press **Play** to check them.
@@ -42,7 +48,7 @@ screenshots captured from the running dashboard, as the brief's backup plan requ
 ## Demo
 
 Live: `streamlit run dashboard/app.py`. Backup: the dashboard screenshot on slide 12, plus
-`assets/demo_alert_ports.jpg`.
+both screenshots are on slide 12 itself, so the backup needs nothing but the deck.
 
 `assets/03_shield.gif` is a spare — the same corridor, with ScanShield spotting the scanner
 and raising an alert. Drop it in if the live demo has to be abandoned entirely.
